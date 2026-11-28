@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Fuzzy Ayam Crispy — SPK Rekomendasi Kedai{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        crispy: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            200: '#fed7aa',
+                            300: '#fdba74',
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c', // Primary Warm Orange
+                            700: '#c2410c',
+                            800: '#9a3412',
+                            900: '#7c2d12',
+                        },
+                        amberGold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background-color: #faf8f5;
+            color: #1e293b;
+        }
+        .hero-glow {
+            filter: drop-shadow(0 10px 25px rgba(234, 88, 12, 0.35));
+        }
+        .card-subtle-shadow {
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- Top Navigation Bar (Sticky) -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-orange-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Brand / Logo -->
+                <div class="flex items-center space-x-3">
+                    <a href="{% url 'dashboard' %}" class="flex items-center space-x-2.5 group">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-crispy-600 to-amberGold-500 flex items-center justify-center text-white text-xl shadow-md group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-drumstick-bite"></i>
+                        </div>
+                        <div>
+                            <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-crispy-600 to-amberGold-600 bg-clip-text text-transparent">FuzzyCrispy</span>
+                            <span class="hidden sm:inline-block text-xs uppercase tracking-wider font-semibold text-slate-400 ml-1">SPK Kedai</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Navigation Links (Desktop) -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="{% url 'dashboard' %}" 
+                       class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors {% if request.resolver_match.url_name == 'dashboard' %}bg-crispy-50 text-crispy-600 font-bold{% else %}text-slate-600 hover:text-crispy-600 hover:bg-slate-50{% endif %}">
+                        <i class="fa-solid fa-house mr-1.5 text-xs"></i> Dashboard
+                    </a>
+                    <a href="{% url 'fuzzy_lab' %}" 
+                       class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors {% if request.resolver_match.url_name == 'fuzzy_lab' %}bg-crispy-50 text-crispy-600 font-bold{% else %}text-slate-600 hover:text-crispy-600 hover:bg-slate-50{% endif %}">
+                        <i class="fa-solid fa-flask-vial mr-1.5 text-xs"></i> Fuzzy Lab
+                    </a>
+                    <a href="{% url 'data_lab' %}" 
+                       class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors {% if request.resolver_match.url_name == 'data_lab' %}bg-crispy-50 text-crispy-600 font-bold{% else %}text-slate-600 hover:text-crispy-600 hover:bg-slate-50{% endif %}">
+                        <i class="fa-solid fa-database mr-1.5 text-xs"></i> Data Lab
+                    </a>
+                </div>
+
+                <!-- Quick Action & Status -->
+                <div class="hidden sm:flex items-center space-x-3">
+                    {% if firebase_active %}
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span> Firebase Live
+                    </span>
+                    {% else %}
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200" title="Kredensial firebase_credentials.json belum aktif. Menggunakan Local Firestore Store.">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span> Local Storage (Active)
+                    </span>
+                    {% endif %}
+
+                    <a href="{% url 'data_lab' %}?action=tambah" class="inline-flex items-center px-3.5 py-2 rounded-lg text-xs font-bold text-white bg-crispy-600 hover:bg-crispy-700 shadow-sm transition-all hover:shadow active:scale-95">
+                        <i class="fa-solid fa-plus mr-1.5"></i> Tambah Kedai
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="flex items-center md:hidden">
+                    <button id="mobile-menu-btn" type="button" class="p-2 rounded-lg text-slate-600 hover:text-crispy-600 hover:bg-slate-100 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer Menu -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-100 bg-white px-4 pt-2 pb-4 space-y-1">
+            <a href="{% url 'dashboard' %}" class="block px-3 py-2 rounded-md text-base font-semibold {% if request.resolver_match.url_name == 'dashboard' %}bg-crispy-50 text-crispy-600{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+                <i class="fa-solid fa-house mr-2"></i> Dashboard
+            </a>
+            <a href="{% url 'fuzzy_lab' %}" class="block px-3 py-2 rounded-md text-base font-semibold {% if request.resolver_match.url_name == 'fuzzy_lab' %}bg-crispy-50 text-crispy-600{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+                <i class="fa-solid fa-flask-vial mr-2"></i> Fuzzy Lab
+            </a>
+            <a href="{% url 'data_lab' %}" class="block px-3 py-2 rounded-md text-base font-semibold {% if request.resolver_match.url_name == 'data_lab' %}bg-crispy-50 text-crispy-600{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+                <i class="fa-solid fa-database mr-2"></i> Data Lab
+            </a>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                <span class="text-xs text-slate-500">Status Database:</span>
+                {% if firebase_active %}
+                <span class="text-xs text-emerald-600 font-bold"><i class="fa-solid fa-circle text-[8px] mr-1"></i> Firebase Live</span>
+                {% else %}
+                <span class="text-xs text-amber-600 font-bold"><i class="fa-solid fa-circle text-[8px] mr-1"></i> Local Storage</span>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Toast Notifications -->
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+        {% for message in messages %}
+        <div class="flex items-center p-4 mb-3 rounded-xl border {% if message.tags == 'error' %}bg-red-50 text-red-800 border-red-200{% elif message.tags == 'success' %}bg-emerald-50 text-emerald-800 border-emerald-200{% else %}bg-blue-50 text-blue-800 border-blue-200{% endif %}" role="alert">
+            <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation text-red-600{% elif message.tags == 'success' %}fa-circle-check text-emerald-600{% else %}fa-circle-info text-blue-600{% endif %} text-lg mr-3"></i>
+            <div class="text-sm font-medium">{{ message }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content Area -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200/80 py-8 mt-16 text-slate-500 text-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-2">
+                <div class="w-7 h-7 rounded-lg bg-crispy-600 text-white flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-drumstick-bite"></i>
+                </div>
+                <span class="font-bold text-slate-800">Fuzzy Ayam Crispy</span>
+                <span class="text-slate-400">|</span>
+                <span>Sistem Pendukung Keputusan Berbasis Logika Fuzzy Tsukamoto</span>
+            </div>
+            <div class="flex items-center space-x-6 text-xs text-slate-400">
+                <span><i class="fa-solid fa-code text-crispy-500 mr-1"></i> Python & Django</span>
+                <span><i class="fa-solid fa-fire text-amber-500 mr-1"></i> Firebase Firestore</span>
+                <span><i class="fa-solid fa-chart-line text-emerald-500 mr-1"></i> Chart.js</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Global Scripts -->
+    <script>
+        // Toggle mobile drawer
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileBtn && mobileMenu) {
+            mobileBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

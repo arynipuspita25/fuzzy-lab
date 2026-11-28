@@ -1,0 +1,208 @@
+{
+  "kedai": {
+    "a4bb6818-c21e-41b2-8c39-9f84e0f3b63e": {
+      "nama": "Ayam Crispy Renyah Berkah",
+      "harga": 14000.0,
+      "kebersihan": 8.5,
+      "jarak": 1.5,
+      "deskripsi": "Ayam renyah golden crispy bumbu meresap sampai tulang, sambal bawang pedas nikmat.",
+      "created_at": "2026-11-27T22:08:41.832324"
+    },
+    "a2d4f5f2-9bb9-4c44-a880-cb027b758169": {
+      "nama": "Warung Crispy Juara Kampus",
+      "harga": 12000.0,
+      "kebersihan": 8.0,
+      "jarak": 0.8,
+      "deskripsi": "Menu andalan anak kos porsi jumbo, saus keju lumer dan sambal matah segar.",
+      "created_at": "2026-11-27T22:08:41.832353"
+    },
+    "07d70b7c-e290-451c-b93f-1502cfaa50bf": {
+      "nama": "Crispy Corner Family Resto",
+      "harga": 22000.0,
+      "kebersihan": 9.2,
+      "jarak": 4.5,
+      "deskripsi": "Restoran keluarga bersih dan nyaman, kulit ayam ekstra renyah premium.",
+      "created_at": "2026-11-27T22:08:41.832358"
+    },
+    "b6433667-685f-4a85-9fa3-d86a6ba74a51": {
+      "nama": "Kedai Ayam Mampir Dulu",
+      "harga": 26000.0,
+      "kebersihan": 4.0,
+      "jarak": 5.5,
+      "deskripsi": "Kedai pinggir jalan raya, porsi standar.",
+      "created_at": "2026-11-27T22:08:41.832362"
+    },
+    "bbe4146d-420f-489a-95f5-670e0163b499": {
+      "nama": "Warung Test Otomatis",
+      "harga": 16000.0,
+      "kebersihan": 7.5,
+      "jarak": 2.2,
+      "deskripsi": "Kedai test dari automated verification.",
+      "created_at": "2026-11-27 22:17:36"
+    }
+  },
+  "riwayat_perhitungan": {
+    "5d0cf933-fe79-4d9a-9687-3161c2ff5716": {
+      "nama": "Simulasi 22.39.54",
+      "input": {
+        "harga": 15000,
+        "kebersihan": 8.5,
+        "jarak": 2
+      },
+      "fuzzifikasi": {
+        "harga": {
+          "Murah": 0.75,
+          "Mahal": 0.25
+        },
+        "kebersihan": {
+          "Kotor": 0,
+          "Bersih": 1
+        },
+        "jarak": {
+          "Dekat": 0.75,
+          "Jauh": 0.25
+        }
+      },
+      "inferensi": [
+        {
+          "rule": "R1",
+          "kondisi": "Harga Murah AND Kebersihan Bersih AND Jarak Dekat",
+          "harga_set": "Murah",
+          "kebersihan_set": "Bersih",
+          "jarak_set": "Dekat",
+          "mu_harga": 0.75,
+          "mu_kebersihan": 1,
+          "mu_jarak": 0.75,
+          "alpha": 0.75,
+          "konsekuen": "Direkomendasikan",
+          "rumus_z": "z = 100 × α",
+          "z": 75,
+          "alpha_z": 56.25,
+          "is_active": true
+        },
+        {
+          "rule": "R2",
+          "kondisi": "Harga Murah AND Kebersihan Bersih AND Jarak Jauh",
+          "harga_set": "Murah",
+          "kebersihan_set": "Bersih",
+          "jarak_set": "Jauh",
+          "mu_harga": 0.75,
+          "mu_kebersihan": 1,
+          "mu_jarak": 0.25,
+          "alpha": 0.25,
+          "konsekuen": "Direkomendasikan",
+          "rumus_z": "z = 100 × α",
+          "z": 25,
+          "alpha_z": 6.25,
+          "is_active": true
+        },
+        {
+          "rule": "R3",
+          "kondisi": "Harga Murah AND Kebersihan Kotor AND Jarak Dekat",
+          "harga_set": "Murah",
+          "kebersihan_set": "Kotor",
+          "jarak_set": "Dekat",
+          "mu_harga": 0.75,
+          "mu_kebersihan": 0,
+          "mu_jarak": 0.75,
+          "alpha": 0,
+          "konsekuen": "Direkomendasikan",
+          "rumus_z": "z = 100 × α",
+          "z": 0,
+          "alpha_z": 0,
+          "is_active": false
+        },
+        {
+          "rule": "R4",
+          "kondisi": "Harga Murah AND Kebersihan Kotor AND Jarak Jauh",
+          "harga_set": "Murah",
+          "kebersihan_set": "Kotor",
+          "jarak_set": "Jauh",
+          "mu_harga": 0.75,
+          "mu_kebersihan": 0,
+          "mu_jarak": 0.25,
+          "alpha": 0,
+          "konsekuen": "Tidak Direkomendasikan",
+          "rumus_z": "z = 100 × (1 - α)",
+          "z": 100,
+          "alpha_z": 0,
+          "is_active": false
+        },
+        {
+          "rule": "R5",
+          "kondisi": "Harga Mahal AND Kebersihan Bersih AND Jarak Dekat",
+          "harga_set": "Mahal",
+          "kebersihan_set": "Bersih",
+          "jarak_set": "Dekat",
+          "mu_harga": 0.25,
+          "mu_kebersihan": 1,
+          "mu_jarak": 0.75,
+          "alpha": 0.25,
+          "konsekuen": "Direkomendasikan",
+          "rumus_z": "z = 100 × α",
+          "z": 25,
+          "alpha_z": 6.25,
+          "is_active": true
+        },
+        {
+          "rule": "R6",
+          "kondisi": "Harga Mahal AND Kebersihan Bersih AND Jarak Jauh",
+          "harga_set": "Mahal",
+          "kebersihan_set": "Bersih",
+          "jarak_set": "Jauh",
+          "mu_harga": 0.25,
+          "mu_kebersihan": 1,
+          "mu_jarak": 0.25,
+          "alpha": 0.25,
+          "konsekuen": "Tidak Direkomendasikan",
+          "rumus_z": "z = 100 × (1 - α)",
+          "z": 75,
+          "alpha_z": 18.75,
+          "is_active": true
+        },
+        {
+          "rule": "R7",
+          "kondisi": "Harga Mahal AND Kebersihan Kotor AND Jarak Dekat",
+          "harga_set": "Mahal",
+          "kebersihan_set": "Kotor",
+          "jarak_set": "Dekat",
+          "mu_harga": 0.25,
+          "mu_kebersihan": 0,
+          "mu_jarak": 0.75,
+          "alpha": 0,
+          "konsekuen": "Tidak Direkomendasikan",
+          "rumus_z": "z = 100 × (1 - α)",
+          "z": 100,
+          "alpha_z": 0,
+          "is_active": false
+        },
+        {
+          "rule": "R8",
+          "kondisi": "Harga Mahal AND Kebersihan Kotor AND Jarak Jauh",
+          "harga_set": "Mahal",
+          "kebersihan_set": "Kotor",
+          "jarak_set": "Jauh",
+          "mu_harga": 0.25,
+          "mu_kebersihan": 0,
+          "mu_jarak": 0.25,
+          "alpha": 0,
+          "konsekuen": "Tidak Direkomendasikan",
+          "rumus_z": "z = 100 × (1 - α)",
+          "z": 100,
+          "alpha_z": 0,
+          "is_active": false
+        }
+      ],
+      "defuzzifikasi": {
+        "total_alpha": 1.5,
+        "total_alpha_z": 87.5,
+        "score": 58.33,
+        "kategori": "Cukup Direkomendasikan",
+        "rumus": "Z = Σ(α_i × z_i) / Σ(α_i)"
+      },
+      "skor": 58.33,
+      "kategori": "Cukup Direkomendasikan",
+      "created_at": "2026-11-27 22:39:55"
+    }
+  }
+}

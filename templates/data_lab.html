@@ -1,0 +1,354 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Data Lab — Manajemen Master Data Kedai{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- PAGE HEADER -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-orange-100 pb-6">
+        <div>
+            <div class="flex items-center space-x-2">
+                <span class="px-2.5 py-1 rounded-lg bg-orange-100 text-crispy-800 text-xs font-black uppercase tracking-wider">
+                    <i class="fa-solid fa-database mr-1"></i> Data Management
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Data Lab Kedai</h1>
+            </div>
+            <p class="text-sm text-slate-600 mt-1.5">
+                Kelola master data kedai ayam crispy yang tersimpan di Firebase Firestore untuk digunakan pada sistem rekomendasi.
+            </p>
+        </div>
+
+        <button id="btn-open-add-modal" type="button" 
+                class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-crispy-600 hover:bg-crispy-700 shadow-md transition-all active:scale-95">
+            <i class="fa-solid fa-plus mr-1.5"></i> Tambah Kedai Baru
+        </button>
+    </div>
+
+    <!-- FILTER & SEARCH BAR -->
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+        <form method="GET" action="{% url 'data_lab' %}" class="flex-grow w-full md:w-auto flex flex-col sm:flex-row items-center gap-3">
+            <!-- Search input -->
+            <div class="relative w-full sm:w-80">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" name="q" value="{{ query }}" placeholder="Cari nama kedai atau menu..." 
+                       class="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
+            </div>
+
+            <!-- Sort By -->
+            <select name="sort" onchange="this.form.submit()" 
+                    class="w-full sm:w-auto py-2 pl-3 pr-8 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500 text-slate-700">
+                <option value="terbaru" {% if sort_by == 'terbaru' %}selected{% endif %}>Urutkan: Terbaru Ditambahkan</option>
+                <option value="nama_asc" {% if sort_by == 'nama_asc' %}selected{% endif %}>Nama Kedai (A - Z)</option>
+                <option value="harga_termurah" {% if sort_by == 'harga_termurah' %}selected{% endif %}>Harga Termurah</option>
+                <option value="harga_termahal" {% if sort_by == 'harga_termahal' %}selected{% endif %}>Harga Termahal</option>
+                <option value="kebersihan_tertinggi" {% if sort_by == 'kebersihan_tertinggi' %}selected{% endif %}>Kebersihan Tertinggi</option>
+                <option value="jarak_terdekat" {% if sort_by == 'jarak_terdekat' %}selected{% endif %}>Jarak Terdekat</option>
+            </select>
+
+            <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                Cari
+            </button>
+            {% if query %}
+            <a href="{% url 'data_lab' %}" class="text-xs text-red-600 hover:underline">Reset Filter</a>
+            {% endif %}
+        </form>
+
+        <span class="text-xs font-bold text-slate-500">
+            Total: <span class="text-crispy-600 font-black">{{ total_kedai }}</span> Kedai
+        </span>
+    </div>
+
+    <!-- TABLE MASTER KEDAI -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden card-subtle-shadow">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-extrabold">
+                        <th class="py-3.5 px-5">Nama Kedai</th>
+                        <th class="py-3.5 px-5">Kisaran Harga</th>
+                        <th class="py-3.5 px-5">Kebersihan</th>
+                        <th class="py-3.5 px-5">Jarak Tempuh</th>
+                        <th class="py-3.5 px-5">Deskripsi / Catatan</th>
+                        <th class="py-3.5 px-5 text-right">Aksi Manajemen</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for shop in shops %}
+                    <tr class="hover:bg-orange-50/30 transition-colors group">
+                        <td class="py-4 px-5">
+                            <span class="font-extrabold text-sm text-slate-900 block group-hover:text-crispy-600 transition-colors">{{ shop.nama }}</span>
+                            <span class="text-[10px] text-slate-400 font-mono">ID: {{ shop.id|truncatechars:12 }}</span>
+                        </td>
+                        <td class="py-4 px-5">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-50 text-crispy-700 border border-orange-100 font-mono">
+                                Rp{{ shop.harga|floatformat:0 }}
+                            </span>
+                        </td>
+                        <td class="py-4 px-5">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100 font-mono">
+                                ⭐ {{ shop.kebersihan }} / 10
+                            </span>
+                        </td>
+                        <td class="py-4 px-5">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100 font-mono">
+                                📍 {{ shop.jarak }} km
+                            </span>
+                        </td>
+                        <td class="py-4 px-5 max-w-xs text-slate-600 line-clamp-2">
+                            {{ shop.deskripsi|default:"-" }}
+                        </td>
+                        <td class="py-4 px-5 text-right space-x-2">
+                            <!-- Direct to Fuzzy Lab -->
+                            <a href="{% url 'fuzzy_lab' %}?harga={{ shop.harga }}&kebersihan={{ shop.kebersihan }}&jarak={{ shop.jarak }}&nama={{ shop.nama|urlencode }}" 
+                               class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-bold bg-crispy-50 text-crispy-700 hover:bg-crispy-100 border border-crispy-200 transition-all" 
+                               title="Uji Langsung di Fuzzy Lab">
+                                <i class="fa-solid fa-calculator mr-1"></i> Lab
+                            </a>
+
+                            <!-- Edit Button -->
+                            <button type="button" 
+                                    class="btn-edit-shop inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
+                                    data-id="{{ shop.id }}"
+                                    data-nama="{{ shop.nama }}"
+                                    data-harga="{{ shop.harga }}"
+                                    data-kebersihan="{{ shop.kebersihan }}"
+                                    data-jarak="{{ shop.jarak }}"
+                                    data-deskripsi="{{ shop.deskripsi }}"
+                                    title="Edit Data Kedai">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+
+                            <!-- Delete Button -->
+                            <button type="button" 
+                                    class="btn-delete-shop inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-colors"
+                                    data-id="{{ shop.id }}"
+                                    data-nama="{{ shop.nama }}"
+                                    title="Hapus Kedai">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="py-12 text-center text-slate-400">
+                            <i class="fa-solid fa-box-open text-3xl mb-2 block text-slate-300"></i>
+                            Belum ada data kedai yang terdaftar di database.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- MODAL FORM TAMBAH KEDAI -->
+<div id="modal-add-shop" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 sm:p-8 card-subtle-shadow space-y-6 animate-scale-in">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <h3 class="text-lg font-extrabold text-slate-900 flex items-center">
+                <i class="fa-solid fa-plus-circle text-crispy-600 mr-2"></i> Tambah Kedai Ayam Crispy
+            </h3>
+            <button type="button" class="close-modal text-slate-400 hover:text-slate-600 text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form method="POST" action="{% url 'kedai_create' %}" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Kedai</label>
+                <input type="text" name="nama" required placeholder="Contoh: Crispy Renyah Sambal Bawang"
+                       class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Harga (Rp)</label>
+                    <input type="number" name="harga" min="8000" max="30000" step="500" value="15000" required
+                           class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
+                    <span class="text-[10px] text-slate-400">8.000 - 30.000</span>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kebersihan (0-10)</label>
+                    <input type="number" name="kebersihan" min="0" max="10" step="0.1" value="8.0" required
+                           class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
+                    <span class="text-[10px] text-slate-400">Skor 0 - 10</span>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jarak (km)</label>
+                    <input type="number" name="jarak" min="0" max="10" step="0.1" value="2.0" required
+                           class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
+                    <span class="text-[10px] text-slate-400">Rentang 0 - 10 km</span>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Deskripsi / Keunggulan Menu</label>
+                <textarea name="deskripsi" rows="3" placeholder="Saus keju lumer, minyak selalu bersih, tempat duduk nyaman..."
+                          class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500"></textarea>
+            </div>
+
+            <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
+                <button type="button" class="close-modal px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+                    Batal
+                </button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-crispy-600 hover:bg-crispy-700 shadow-md">
+                    Simpan ke Firebase
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL FORM EDIT KEDAI -->
+<div id="modal-edit-shop" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 sm:p-8 card-subtle-shadow space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <h3 class="text-lg font-extrabold text-slate-900 flex items-center">
+                <i class="fa-solid fa-pen-to-square text-crispy-600 mr-2"></i> Edit Data Kedai
+            </h3>
+            <button type="button" class="close-modal text-slate-400 hover:text-slate-600 text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="form-edit-shop" method="POST" action="" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Kedai</label>
+                <input type="text" id="edit-nama" name="nama" required 
+                       class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Harga (Rp)</label>
+                    <input type="number" id="edit-harga" name="harga" min="8000" max="30000" step="500" required
+                           class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kebersihan</label>
+                    <input type="number" id="edit-kebersihan" name="kebersihan" min="0" max="10" step="0.1" required
+                           class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jarak (km)</label>
+                    <input type="number" id="edit-jarak" name="jarak" min="0" max="10" step="0.1" required
+                           class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Deskripsi / Catatan</label>
+                <textarea id="edit-deskripsi" name="deskripsi" rows="3"
+                          class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500"></textarea>
+            </div>
+
+            <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
+                <button type="button" class="close-modal px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+                    Batal
+                </button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-crispy-600 hover:bg-crispy-700 shadow-md">
+                    Perbarui Perubahan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL KONFIRMASI HAPUS -->
+<div id="modal-delete-shop" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 max-w-sm w-full p-6 text-center card-subtle-shadow space-y-4">
+        <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-xl mx-auto">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 class="text-base font-extrabold text-slate-900">Hapus Data Kedai?</h3>
+        <p class="text-xs text-slate-500">
+            Apakah Anda yakin ingin menghapus kedai <span id="del-shop-name" class="font-bold text-slate-800"></span>? Data yang dihapus dari Firebase tidak dapat dikembalikan.
+        </p>
+        <form id="form-delete-shop" method="POST" action="" class="flex items-center justify-center space-x-3 pt-2">
+            {% csrf_token %}
+            <button type="button" class="close-modal px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+                Batal
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700 shadow-sm">
+                Ya, Hapus Kedai
+            </button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const modalAdd = document.getElementById('modal-add-shop');
+    const modalEdit = document.getElementById('modal-edit-shop');
+    const modalDelete = document.getElementById('modal-delete-shop');
+
+    const btnOpenAdd = document.getElementById('btn-open-add-modal');
+    const closeButtons = document.querySelectorAll('.close-modal');
+
+    // Auto open add modal if url has ?action=tambah
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('action') === 'tambah' && modalAdd) {
+        modalAdd.classList.remove('hidden');
+    }
+
+    if (btnOpenAdd) {
+        btnOpenAdd.addEventListener('click', () => {
+            modalAdd.classList.remove('hidden');
+        });
+    }
+
+    closeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (modalAdd) modalAdd.classList.add('hidden');
+            if (modalEdit) modalEdit.classList.add('hidden');
+            if (modalDelete) modalDelete.classList.add('hidden');
+        });
+    });
+
+    // Edit shop handlers
+    const editButtons = document.querySelectorAll('.btn-edit-shop');
+    const formEdit = document.getElementById('form-edit-shop');
+    editButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-id');
+            const nama = btn.getAttribute('data-nama');
+            const harga = btn.getAttribute('data-harga');
+            const kebersihan = btn.getAttribute('data-kebersihan');
+            const jarak = btn.getAttribute('data-jarak');
+            const deskripsi = btn.getAttribute('data-deskripsi') || '';
+
+            document.getElementById('edit-nama').value = nama;
+            document.getElementById('edit-harga').value = harga;
+            document.getElementById('edit-kebersihan').value = kebersihan;
+            document.getElementById('edit-jarak').value = jarak;
+            document.getElementById('edit-deskripsi').value = deskripsi;
+
+            formEdit.action = `/kedai/update/${id}/`;
+            modalEdit.classList.remove('hidden');
+        });
+    });
+
+    // Delete shop handlers
+    const deleteButtons = document.querySelectorAll('.btn-delete-shop');
+    const formDelete = document.getElementById('form-delete-shop');
+    const delShopName = document.getElementById('del-shop-name');
+    deleteButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-id');
+            const nama = btn.getAttribute('data-nama');
+
+            delShopName.textContent = `"${nama}"`;
+            formDelete.action = `/kedai/delete/${id}/`;
+            modalDelete.classList.remove('hidden');
+        });
+    });
+</script>
+{% endblock %}

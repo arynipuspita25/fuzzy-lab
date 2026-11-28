@@ -1,0 +1,329 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Rekomendasi — Fuzzy Ayam Crispy{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+    <!-- HERO SECTION (Centered Prominent Chicken Logo) -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-orange-50 via-amber-50/50 to-white border border-orange-100 p-8 sm:p-12 text-center card-subtle-shadow">
+        <!-- Background Ambient Accent -->
+        <div class="absolute -top-24 -left-24 w-72 h-72 bg-amber-300/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -top-24 -right-24 w-72 h-72 bg-crispy-400/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col items-center max-w-3xl mx-auto">
+            <!-- Large Centered Mascot / Logo -->
+            <div class="w-48 h-48 sm:w-56 sm:h-56 mb-6 relative group">
+                <div class="absolute inset-0 bg-gradient-to-tr from-amber-400 to-crispy-500 rounded-full blur-2xl opacity-40 group-hover:opacity-60 transition-opacity"></div>
+                <img src="{% static 'img/chicken_mascot.svg' %}" 
+                     alt="Logo Ayam Crispy" 
+                     class="relative w-full h-full object-contain hero-glow transform hover:scale-105 transition-transform duration-300">
+            </div>
+
+            <!-- Hero Headline -->
+            <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-crispy-100 text-crispy-800 border border-crispy-200 mb-4">
+                <i class="fa-solid fa-crown text-amber-500 mr-1.5"></i> Sistem Pendukung Keputusan Kuliner
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight sm:leading-tight">
+                Rekomendasi Kedai Ayam Crispy Terbaik
+            </h1>
+            <p class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                Temukan pilihan kedai ayam goreng crispy paling ideal menggunakan analisis multi-kriteria berbasis 
+                <span class="font-bold text-crispy-700">Fuzzy Tsukamoto</span> (Kombinasi Harga, Kebersihan, dan Jarak).
+            </p>
+
+            <!-- CTA Buttons -->
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+                <a href="{% url 'fuzzy_lab' %}" 
+                   class="inline-flex items-center px-6 py-3.5 rounded-xl text-sm font-extrabold text-white bg-gradient-to-r from-crispy-600 to-amberGold-500 hover:from-crispy-700 hover:to-amberGold-600 shadow-lg shadow-orange-500/25 transition-all hover:scale-[1.02] active:scale-95">
+                    <i class="fa-solid fa-flask-vial mr-2"></i> Mulai Simulasi di Fuzzy Lab
+                </a>
+                <a href="{% url 'data_lab' %}" 
+                   class="inline-flex items-center px-6 py-3.5 rounded-xl text-sm font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 shadow-sm transition-all hover:shadow active:scale-95">
+                    <i class="fa-solid fa-store mr-2 text-crispy-600"></i> Kelola Data Kedai
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- KPI STATS CARDS -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Card 1: Total Kedai -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-100 card-subtle-shadow flex items-center space-x-4">
+            <div class="w-14 h-14 rounded-2xl bg-orange-50 text-crispy-600 flex items-center justify-center text-2xl flex-shrink-0">
+                <i class="fa-solid fa-store"></i>
+            </div>
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Kedai Terdata</p>
+                <h3 class="text-2xl font-black text-slate-900 mt-1">{{ total_kedai }} <span class="text-sm font-medium text-slate-500">Kedai</span></h3>
+            </div>
+        </div>
+
+        <!-- Card 2: Rata-rata Skor -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-100 card-subtle-shadow flex items-center space-x-4">
+            <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amberGold-600 flex items-center justify-center text-2xl flex-shrink-0">
+                <i class="fa-solid fa-gauge-high"></i>
+            </div>
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Rata-rata Skor</p>
+                <h3 class="text-2xl font-black text-slate-900 mt-1">{{ avg_score }} <span class="text-sm font-medium text-slate-500">/ 100</span></h3>
+            </div>
+        </div>
+
+        <!-- Card 3: Kedai Peringkat #1 -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-100 card-subtle-shadow flex items-center space-x-4">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl flex-shrink-0">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div class="overflow-hidden">
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Peringkat #1 Rekomendasi</p>
+                {% if top_kedai %}
+                <h3 class="text-base font-black text-slate-900 mt-1 truncate" title="{{ top_kedai.nama }}">{{ top_kedai.nama }}</h3>
+                <span class="text-xs font-bold text-emerald-600">{{ top_kedai.skor }} / 100</span>
+                {% else %}
+                <h3 class="text-sm font-bold text-slate-400 mt-1">Belum ada data</h3>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Card 4: Distribusi Kategori -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-100 card-subtle-shadow flex items-center space-x-4">
+            <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl flex-shrink-0">
+                <i class="fa-solid fa-chart-pie"></i>
+            </div>
+            <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Distribusi Rekomendasi</p>
+                <div class="mt-1 flex items-center space-x-2 text-xs font-bold">
+                    <span class="text-emerald-600"><i class="fa-solid fa-circle text-[8px] mr-1"></i>{{ count_sangat }} Sangat</span>
+                    <span class="text-amber-500"><i class="fa-solid fa-circle text-[8px] mr-1"></i>{{ count_cukup }} Cukup</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION REKOMENDASI KEDAI UTAMA -->
+    <section class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
+            <div>
+                <div class="flex items-center space-x-2">
+                    <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Daftar Kedai Terpilih</h2>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-crispy-100 text-crispy-800">
+                        {{ recommended_shops|length }} Layak Rekomendasi
+                    </span>
+                </div>
+                <p class="text-sm text-slate-500 mt-1">
+                    <i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i> Hanya menampilkan kedai berstatus <strong>Sangat</strong> &amp; <strong>Cukup Direkomendasikan</strong> (Skor &ge; 40).
+                </p>
+            </div>
+
+            <!-- Instant Search & Category Filter -->
+            <div class="flex items-center space-x-3">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="shop-search-input" 
+                           placeholder="Cari nama kedai..." 
+                           class="pl-9 pr-4 py-2 rounded-xl text-xs bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-crispy-500 focus:border-transparent w-48 sm:w-60 transition-all">
+                </div>
+                <select id="shop-category-filter" class="py-2 pl-3 pr-8 rounded-xl text-xs bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-crispy-500 text-slate-700 font-semibold cursor-pointer">
+                    <option value="ALL">Semua Kategori</option>
+                    <option value="Sangat Direkomendasikan">🟢 Sangat (70-100)</option>
+                    <option value="Cukup Direkomendasikan">🟡 Cukup (40-69.9)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- GRID KARTU KEDAI -->
+        {% if recommended_shops %}
+        <div id="shops-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for shop in recommended_shops %}
+            <div class="shop-card bg-white rounded-2xl border border-slate-200/80 p-6 card-subtle-shadow hover:border-crispy-300 hover:shadow-lg transition-all flex flex-col justify-between"
+                 data-nama="{{ shop.nama|lower }}" 
+                 data-kategori="{{ shop.kategori }}">
+                
+                <div>
+                    <!-- Header Card: Category Badge & Rank Icon -->
+                    <div class="flex items-center justify-between mb-4">
+                        {% if shop.kategori == 'Sangat Direkomendasikan' %}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <i class="fa-solid fa-star text-emerald-500 mr-1.5"></i> Sangat Direkomendasikan
+                        </span>
+                        {% else %}
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-amber-50 text-amber-700 border border-amber-200">
+                            <i class="fa-solid fa-thumbs-up text-amber-500 mr-1.5"></i> Cukup Direkomendasikan
+                        </span>
+                        {% endif %}
+
+                        <span class="text-xs font-mono font-bold text-slate-400">#{{ forloop.counter }}</span>
+                    </div>
+
+                    <!-- Store Name & Description -->
+                    <h3 class="text-lg font-black text-slate-900 group-hover:text-crispy-600 transition-colors">
+                        {{ shop.nama }}
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
+                        {{ shop.deskripsi|default:"Pilihan kedai ayam crispy dengan bumbu gurih renyah." }}
+                    </p>
+
+                    <!-- Score Progress Bar -->
+                    <div class="mt-5 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <div class="flex items-center justify-between mb-1.5 text-xs">
+                            <span class="font-bold text-slate-600">Skor Fuzzy Tsukamoto</span>
+                            <span class="font-mono font-extrabold text-sm {% if shop.skor >= 70 %}text-emerald-600{% else %}text-amber-600{% endif %}">
+                                {{ shop.skor }} <span class="text-xs font-normal text-slate-400">/ 100</span>
+                            </span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-500 {% if shop.skor >= 70 %}bg-emerald-500{% else %}bg-amber-500{% endif %}" 
+                                 style="width: {{ shop.skor }}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Variable Indicators (Harga, Kebersihan, Jarak) -->
+                    <div class="grid grid-cols-3 gap-2 mt-4 text-center">
+                        <div class="p-2 rounded-lg bg-orange-50/60 border border-orange-100">
+                            <span class="block text-[10px] uppercase font-bold text-crispy-600">Harga</span>
+                            <span class="font-bold text-xs text-slate-800">Rp{{ shop.harga|floatformat:0 }}</span>
+                        </div>
+                        <div class="p-2 rounded-lg bg-blue-50/60 border border-blue-100">
+                            <span class="block text-[10px] uppercase font-bold text-blue-600">Kebersihan</span>
+                            <span class="font-bold text-xs text-slate-800">{{ shop.kebersihan }} / 10</span>
+                        </div>
+                        <div class="p-2 rounded-lg bg-emerald-50/60 border border-emerald-100">
+                            <span class="block text-[10px] uppercase font-bold text-emerald-600">Jarak</span>
+                            <span class="font-bold text-xs text-slate-800">{{ shop.jarak }} km</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button: Open in Fuzzy Lab -->
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <a href="{% url 'fuzzy_lab' %}?harga={{ shop.harga }}&kebersihan={{ shop.kebersihan }}&jarak={{ shop.jarak }}&nama={{ shop.nama|urlencode }}" 
+                       class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-bold text-crispy-700 bg-crispy-50 hover:bg-crispy-100 border border-crispy-200 transition-all hover:scale-[1.01] active:scale-95">
+                        <i class="fa-solid fa-calculator mr-2"></i> Lihat Detail Kalkulasi Fuzzy
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <p id="no-search-results" class="hidden text-center py-12 text-slate-400 font-medium text-sm">
+            <i class="fa-solid fa-store-slash text-2xl block mb-2 text-slate-300"></i>
+            Tidak ada kedai rekomendasi yang cocok dengan pencarian Anda.
+        </p>
+        {% else %}
+        <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-lg mx-auto">
+            <div class="w-16 h-16 rounded-full bg-orange-100 text-crispy-600 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-drumstick-bite"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800">Belum Ada Kedai Rekomendasi</h3>
+            <p class="text-xs text-slate-500 mt-2">
+                Tambahkan data kedai baru melalui Data Lab atau jalankan simulasi di Fuzzy Lab untuk memunculkan rekomendasi.
+            </p>
+            <a href="{% url 'data_lab' %}" class="inline-flex items-center px-4 py-2 rounded-xl text-xs font-bold text-white bg-crispy-600 hover:bg-crispy-700 mt-4">
+                <i class="fa-solid fa-plus mr-1.5"></i> Tambah Data Kedai
+            </a>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- SECTION RIWAYAT PERHITUNGAN TERBARU (HANYA YANG LAYAK) -->
+    {% if recent_history %}
+    <section class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 card-subtle-shadow space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h3 class="text-lg font-extrabold text-slate-900 tracking-tight">Riwayat Simulasi Terbaru</h3>
+                <p class="text-xs text-slate-500">Hasil perhitungan tersimpan yang memenuhi syarat rekomendasi di Firebase</p>
+            </div>
+            <a href="{% url 'fuzzy_lab' %}" class="text-xs font-bold text-crispy-600 hover:text-crispy-700">
+                Buka Fuzzy Lab <i class="fa-solid fa-arrow-right text-[10px] ml-1"></i>
+            </a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead>
+                    <tr class="border-b border-slate-100 text-slate-400 uppercase tracking-wider font-semibold">
+                        <th class="py-3 px-4">Nama Simulasi</th>
+                        <th class="py-3 px-4">Parameter Input</th>
+                        <th class="py-3 px-4">Skor Tsukamoto</th>
+                        <th class="py-3 px-4">Kategori</th>
+                        <th class="py-3 px-4">Waktu</th>
+                        <th class="py-3 px-4 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for h in recent_history %}
+                    <tr class="hover:bg-slate-50/70 transition-colors">
+                        <td class="py-3.5 px-4 font-bold text-slate-800">{{ h.nama }}</td>
+                        <td class="py-3.5 px-4 text-slate-600 font-mono text-[11px]">
+                            Rp{{ h.input.harga|floatformat:0 }} | Bersih: {{ h.input.kebersihan }} | {{ h.input.jarak }}km
+                        </td>
+                        <td class="py-3.5 px-4 font-mono font-extrabold {% if h.skor >= 70 %}text-emerald-600{% else %}text-amber-600{% endif %}">
+                            {{ h.skor }} / 100
+                        </td>
+                        <td class="py-3.5 px-4">
+                            {% if h.kategori == 'Sangat Direkomendasikan' %}
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Sangat</span>
+                            {% else %}
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Cukup</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3.5 px-4 text-slate-400 text-[11px]">{{ h.created_at }}</td>
+                        <td class="py-3.5 px-4 text-right">
+                            <a href="{% url 'fuzzy_lab' %}?harga={{ h.input.harga }}&kebersihan={{ h.input.kebersihan }}&jarak={{ h.input.jarak }}&nama={{ h.nama|urlencode }}" 
+                               class="text-crispy-600 hover:text-crispy-800 font-bold">
+                                Re-test <i class="fa-solid fa-rotate-right ml-1 text-[10px]"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Client-side search and category filtering for dashboard cards
+    const searchInput = document.getElementById('shop-search-input');
+    const categoryFilter = document.getElementById('shop-category-filter');
+    const cards = document.querySelectorAll('.shop-card');
+    const noResults = document.getElementById('no-search-results');
+
+    function filterCards() {
+        const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        const cat = categoryFilter ? categoryFilter.value : 'ALL';
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const nama = card.getAttribute('data-nama') || '';
+            const kategori = card.getAttribute('data-kategori') || '';
+
+            const matchQuery = !query || nama.includes(query);
+            const matchCategory = cat === 'ALL' || kategori === cat;
+
+            if (matchQuery && matchCategory) {
+                card.classList.remove('hidden');
+                visibleCount++;
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+
+        if (noResults) {
+            if (visibleCount === 0 && cards.length > 0) {
+                noResults.classList.remove('hidden');
+            } else {
+                noResults.classList.add('hidden');
+            }
+        }
+    }
+
+    if (searchInput) searchInput.addEventListener('input', filterCards);
+    if (categoryFilter) categoryFilter.addEventListener('change', filterCards);
+</script>
+{% endblock %}
