@@ -30,9 +30,16 @@ try:
         if not firebase_admin._apps:
             cred = credentials.Certificate(CREDENTIALS_PATH)
             firebase_admin.initialize_app(cred)
-        db = firestore.client()
-        firebase_is_active = True
-        print("[Firebase] Berhasil terhubung ke Firebase Firestore resmi.")
+        _db_client = firestore.client()
+
+        # Test koneksi dengan query ringan untuk memastikan Firestore API aktif
+        try:
+            _test = _db_client.collection('_health_check').limit(1).get()
+            db = _db_client
+            firebase_is_active = True
+            print("[Firebase] Berhasil terhubung ke Firebase Firestore resmi.")
+        except Exception as conn_err:
+            print(f"[Firebase] Koneksi ke Firestore gagal ({conn_err}). Menggunakan Local Firestore Fallback.")
     else:
         print(f"[Firebase] File kredensial '{CREDENTIALS_PATH}' tidak ditemukan. Menggunakan Local Firestore Fallback.")
 except Exception as e:

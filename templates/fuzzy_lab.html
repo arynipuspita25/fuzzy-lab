@@ -19,206 +19,252 @@
 {% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+<div class="w-full px-margin md:px-margin-tablet lg:px-margin-desktop py-space-xl flex flex-col gap-space-2xl max-w-7xl mx-auto">
 
     <!-- PAGE HEADER -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-orange-100 pb-6">
-        <div>
-            <div class="flex items-center space-x-2">
-                <span class="px-2.5 py-1 rounded-lg bg-orange-100 text-crispy-800 text-xs font-black uppercase tracking-wider">
-                    <i class="fa-solid fa-flask mr-1"></i> Interactive Laboratory
-                </span>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Fuzzy Lab Tsukamoto</h1>
+    <section class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg">
+        <div class="flex flex-col gap-space-xs max-w-3xl">
+            <div class="inline-flex items-center gap-space-xs text-primary font-label-md text-label-md">
+                <span class="material-symbols-outlined text-[18px]">science</span>
+                <span>Tsukamoto Inference Simulator</span>
             </div>
-            <p class="text-sm text-slate-600 mt-1.5">
-                Simulasikan dan bedah setiap tahap kalkulasi logika fuzzy: <span class="font-semibold text-crispy-600">Fuzzifikasi &rarr; Inferensi 8 Rule MIN &rarr; Defuzzifikasi Weighted Average</span>.
+            <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
+                Fuzzy Lab: Simulasi &amp; Transparansi Kalkulasi Tsukamoto
+            </h1>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+                Simulasikan dan bedah setiap tahap kalkulasi logika fuzzy:
+                <span class="font-semibold text-primary">Fuzzifikasi &rarr; Inferensi 8 Rule MIN &rarr; Defuzzifikasi Weighted Average</span>.
             </p>
+            {% if nama_kedai %}
+            <div class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-primary-fixed text-primary font-label-md text-label-md self-start shadow-sm mt-1">
+                <span class="material-symbols-outlined text-[16px]">storefront</span>
+                <span>Menguji Kedai: {{ nama_kedai }}</span>
+            </div>
+            {% endif %}
+        </div>
+        <div class="flex items-center gap-space-sm bg-surface-container-low px-space-md py-space-sm rounded-xl self-start lg:self-auto shadow-sm border border-outline-variant/30">
+            <span class="material-symbols-outlined text-secondary text-[24px]">verified</span>
+            <div class="flex flex-col">
+                <span class="font-label-sm text-label-sm text-on-surface-variant">Algoritma Defuzzifikasi</span>
+                <span class="font-title-md text-title-md text-on-surface">Weighted Average (Z*)</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 1: PENGATURAN INPUT PARAMETER -->
+    <section class="bg-surface-container-lowest rounded-xl p-space-lg lg:p-space-xl shadow-md flex flex-col gap-space-lg relative overflow-hidden">
+        <!-- Section Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+            <div class="flex items-center gap-space-sm">
+                <div class="w-8 h-8 rounded-lg bg-primary-fixed text-primary flex items-center justify-center font-title-md text-title-md">1</div>
+                <h2 class="font-headline-sm text-headline-sm text-on-surface">PENGATURAN INPUT PARAMETER</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-space-sm">
+                <!-- Quick Store Picker -->
+                <div class="flex items-center gap-space-xs bg-surface-container-low px-space-md py-space-xs rounded-lg border border-outline-variant/40">
+                    <span class="material-symbols-outlined text-outline text-[18px]">storefront</span>
+                    <label class="sr-only" for="preset-shop-select">Pilih Kedai</label>
+                    <select id="preset-shop-select" class="bg-transparent font-label-md text-label-md text-on-surface outline-none cursor-pointer">
+                        <option value="">-- Pilih Kedai Tersimpan --</option>
+                        {% for shop in shops %}
+                        <option value="{{ shop.nama }}"
+                                data-harga="{{ shop.harga }}"
+                                data-kebersihan="{{ shop.kebersihan }}"
+                                data-jarak="{{ shop.jarak }}"
+                                {% if nama_kedai == shop.nama %}selected{% endif %}>
+                            {{ shop.nama }} (Rp{{ shop.harga|floatformat:0 }} | ⭐{{ shop.kebersihan }} | {{ shop.jarak }}km)
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button id="btn-reset-default" type="button"
+                        class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md transition-colors">
+                    <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                    <span>Reset Default</span>
+                </button>
+            </div>
         </div>
 
-        <!-- Quick Store Picker -->
-        <div class="flex items-center space-x-3 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
-            <span class="text-xs font-bold text-slate-500 pl-2">Pilih Kedai:</span>
-            <select id="preset-shop-select" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-crispy-500">
-                <option value="">-- Input Manual Bebas --</option>
-                {% for shop in shops %}
-                <option value="{{ shop.nama }}" 
-                        data-harga="{{ shop.harga }}" 
-                        data-kebersihan="{{ shop.kebersihan }}" 
-                        data-jarak="{{ shop.jarak }}"
-                        {% if nama_kedai == shop.nama %}selected{% endif %}>
-                    {{ shop.nama }} (Rp{{ shop.harga|floatformat:0 }} | ⭐{{ shop.kebersihan }} | {{ shop.jarak }}km)
-                </option>
-                {% endfor %}
-            </select>
-            <button id="btn-reset-default" type="button" class="px-3 py-2 text-xs font-bold text-slate-500 hover:text-crispy-600 hover:bg-orange-50 rounded-xl transition-colors" title="Reset ke default">
-                <i class="fa-solid fa-rotate-left"></i>
-            </button>
-        </div>
-    </div>
-
-    <!-- PANEL INPUT VARIABEL (Dual Slider + Number) -->
-    <section class="bg-white rounded-3xl border border-orange-100 p-6 sm:p-8 card-subtle-shadow space-y-6">
-        <div class="flex items-center justify-between">
-            <h2 class="text-lg font-black text-slate-900 flex items-center">
-                <i class="fa-solid fa-sliders text-crispy-600 mr-2"></i> Pengaturan Parameter Input
-            </h2>
-            <span class="text-xs font-medium text-slate-400">Nilai terikat dengan rentang Excel acuan</span>
-        </div>
-
-        <!-- Form Simulasikan -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <!-- 1. Input Harga -->
-            <div class="p-5 rounded-2xl bg-orange-50/50 border border-orange-100/80 space-y-3">
+        <!-- Sliders Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
+            <!-- Slider 1: Harga -->
+            <div class="flex flex-col gap-space-sm p-space-md bg-surface-container-low rounded-xl">
                 <div class="flex items-center justify-between">
-                    <label class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center">
-                        <i class="fa-solid fa-tag text-crispy-600 mr-1.5"></i> 1. Harga Porsi (Rp)
-                    </label>
-                    <div class="relative w-32">
-                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>
-                        <input type="number" id="input-harga-num" min="8000" max="30000" step="500" value="{{ default_harga }}"
-                               class="w-full pl-8 pr-2 py-1.5 text-right font-mono font-bold text-sm bg-white rounded-lg border border-orange-200 focus:outline-none focus:ring-2 focus:ring-crispy-500">
+                    <div class="flex items-center gap-space-xs">
+                        <span class="material-symbols-outlined text-primary text-[20px]">payments</span>
+                        <span class="font-title-md text-title-md text-on-surface">Harga Ayam</span>
                     </div>
+                    <span class="font-code-num text-code-num text-primary bg-primary-fixed px-space-sm py-space-xs rounded" id="display-harga-badge">Rp {{ default_harga }}</span>
                 </div>
                 <input type="range" id="input-harga-range" min="8000" max="30000" step="500" value="{{ default_harga }}"
-                       class="w-full h-2 bg-orange-200 rounded-lg appearance-none cursor-pointer slider-thumb">
-                <div class="flex justify-between text-[11px] font-semibold text-slate-500">
-                    <span>Rp8.000 <span class="text-crispy-600 font-bold">(Murah)</span></span>
-                    <span>Rp30.000 <span class="text-red-600 font-bold">(Mahal)</span></span>
+                       class="w-full accent-primary h-2 bg-surface-container-highest rounded-full cursor-pointer slider-thumb">
+                <div class="flex justify-between font-label-sm text-label-sm text-outline">
+                    <span>Min: Rp 8.000 (Murah)</span>
+                    <span>Max: Rp 30.000 (Mahal)</span>
                 </div>
             </div>
 
-            <!-- 2. Input Kebersihan -->
-            <div class="p-5 rounded-2xl bg-emerald-50/50 border border-emerald-100/80 space-y-3">
+            <!-- Slider 2: Kebersihan -->
+            <div class="flex flex-col gap-space-sm p-space-md bg-surface-container-low rounded-xl">
                 <div class="flex items-center justify-between">
-                    <label class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center">
-                        <i class="fa-solid fa-sparkles text-emerald-600 mr-1.5"></i> 2. Kebersihan (0-10)
-                    </label>
-                    <div class="relative w-24">
-                        <input type="number" id="input-kebersihan-num" min="0" max="10" step="0.1" value="{{ default_kebersihan }}"
-                               class="w-full px-2.5 py-1.5 text-right font-mono font-bold text-sm bg-white rounded-lg border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <div class="flex items-center gap-space-xs">
+                        <span class="material-symbols-outlined text-secondary text-[20px]">sanitizer</span>
+                        <span class="font-title-md text-title-md text-on-surface">Skor Higienitas</span>
                     </div>
+                    <span class="font-code-num text-code-num text-secondary bg-secondary-fixed px-space-sm py-space-xs rounded" id="display-kebersihan-badge">{{ default_kebersihan }} / 10</span>
                 </div>
                 <input type="range" id="input-kebersihan-range" min="0" max="10" step="0.1" value="{{ default_kebersihan }}"
-                       class="w-full h-2 bg-emerald-200 rounded-lg appearance-none cursor-pointer slider-thumb">
-                <div class="flex justify-between text-[11px] font-semibold text-slate-500">
-                    <span>0 <span class="text-amber-600 font-bold">(Kotor)</span></span>
-                    <span>10 <span class="text-emerald-600 font-bold">(Bersih)</span></span>
+                       class="w-full accent-secondary h-2 bg-surface-container-highest rounded-full cursor-pointer slider-thumb">
+                <div class="flex justify-between font-label-sm text-label-sm text-outline">
+                    <span>Kotor (0.0)</span>
+                    <span>Sangat Bersih (10.0)</span>
                 </div>
             </div>
 
-            <!-- 3. Input Jarak -->
-            <div class="p-5 rounded-2xl bg-blue-50/50 border border-blue-100/80 space-y-3">
+            <!-- Slider 3: Jarak -->
+            <div class="flex flex-col gap-space-sm p-space-md bg-surface-container-low rounded-xl">
                 <div class="flex items-center justify-between">
-                    <label class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center">
-                        <i class="fa-solid fa-location-dot text-blue-600 mr-1.5"></i> 3. Jarak Tempuh (km)
-                    </label>
-                    <div class="relative w-28">
-                        <input type="number" id="input-jarak-num" min="0" max="10" step="0.1" value="{{ default_jarak }}"
-                               class="w-full pl-2.5 pr-8 py-1.5 text-right font-mono font-bold text-sm bg-white rounded-lg border border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">km</span>
+                    <div class="flex items-center gap-space-xs">
+                        <span class="material-symbols-outlined text-primary text-[20px]">distance</span>
+                        <span class="font-title-md text-title-md text-on-surface">Jarak Tempuh</span>
                     </div>
+                    <span class="font-code-num text-code-num text-primary bg-primary-fixed px-space-sm py-space-xs rounded" id="display-jarak-badge">{{ default_jarak }} km</span>
                 </div>
                 <input type="range" id="input-jarak-range" min="0" max="10" step="0.1" value="{{ default_jarak }}"
-                       class="w-full h-2 bg-blue-200 rounded-lg appearance-none cursor-pointer slider-thumb">
-                <div class="flex justify-between text-[11px] font-semibold text-slate-500">
-                    <span>0 km <span class="text-cyan-600 font-bold">(Dekat)</span></span>
-                    <span>10 km <span class="text-indigo-600 font-bold">(Jauh)</span></span>
+                       class="w-full accent-primary h-2 bg-surface-container-highest rounded-full cursor-pointer slider-thumb">
+                <div class="flex justify-between font-label-sm text-label-sm text-outline">
+                    <span>Dekat (0.0 km)</span>
+                    <span>Jauh (10.0 km)</span>
                 </div>
             </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-            <span id="calc-status-indicator" class="text-xs font-semibold text-emerald-600 flex items-center">
-                <i class="fa-solid fa-circle text-[8px] mr-1.5 animate-pulse"></i> Kalkulasi Otomatis Realtime Aktif
+        <!-- Action Row -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-space-md pt-space-xs">
+            <span id="calc-status-indicator" class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant">
+                <span class="material-symbols-outlined text-[16px] text-primary">info</span>
+                <span>Perubahan slider otomatis mentransformasi inferensi secara instan.</span>
             </span>
-            <button id="btn-recalc" type="button" class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 rounded-xl text-xs font-extrabold text-white bg-crispy-600 hover:bg-crispy-700 shadow-md transition-all active:scale-95">
-                <i class="fa-solid fa-calculator mr-2"></i> Hitung Ulang Sekarang
+            <button id="btn-recalc" type="button"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-space-sm px-space-xl py-space-md rounded-xl bg-primary text-on-primary font-title-md text-title-md shadow-lg shadow-primary/20 hover:bg-primary-container transition-all active:scale-95">
+                <span class="material-symbols-outlined text-[20px]">bolt</span>
+                <span>HITUNG SEKARANG (Jalankan Tsukamoto)</span>
             </button>
         </div>
     </section>
 
-    <!-- STEP 1: FUZZIFIKASI & GRAFIK KURVA INTERAKTIF CHART.JS -->
-    <section class="space-y-4">
-        <div class="flex items-center space-x-2">
-            <span class="w-7 h-7 rounded-lg bg-crispy-600 text-white flex items-center justify-center text-xs font-black">1</span>
-            <h2 class="text-xl font-extrabold text-slate-900">Tahap 1: Fuzzifikasi (Derajat Keanggotaan &mu;)</h2>
+    <!-- SECTION 2: FUZZIFIKASI -->
+    <section class="flex flex-col gap-space-md">
+        <div class="flex items-center gap-space-sm">
+            <div class="w-8 h-8 rounded-lg bg-primary-fixed text-primary flex items-center justify-center font-title-md text-title-md">2</div>
+            <div>
+                <h2 class="font-headline-sm text-headline-sm text-on-surface">LANGKAH 1: FUZZIFIKASI (DERAJAT KEANGGOTAAN μ)</h2>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Memetakan nilai masukan riil (crisp inputs) ke fungsi derajat keanggotaan kurva representasi linear.</p>
+            </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Nilai Mu Cards (4 Kolom) -->
-            <div class="lg:col-span-5 space-y-4">
-                <!-- Mu Harga -->
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-                    <div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-2">
-                        <span><i class="fa-solid fa-tag text-crispy-500 mr-1.5"></i> Himpunan Harga</span>
-                        <span class="text-slate-400 font-mono" id="label-val-harga">Rp{{ default_harga }}</span>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+            <!-- Kolom Kiri: Nilai μ dengan Progress Bar -->
+            <div class="lg:col-span-5 flex flex-col gap-space-md">
+                <!-- Card Harga -->
+                <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="font-title-md text-title-md text-on-surface flex items-center gap-space-xs">
+                            <i class="fa-solid fa-tag text-primary text-sm"></i> Variabel: Harga
+                        </span>
+                        <span class="font-code-num text-code-num text-primary" id="label-val-harga">Rp{{ default_harga }}</span>
                     </div>
-                    <div class="grid grid-cols-2 gap-2 text-center font-mono">
-                        <div class="p-2.5 rounded-xl bg-orange-50 border border-orange-100">
-                            <span class="block text-[11px] font-sans font-bold text-crispy-700">&mu; Murah</span>
-                            <span class="text-base font-extrabold text-crispy-900" id="mu-harga-murah">{{ initial_result.fuzzifikasi.harga.Murah }}</span>
+                    <div class="flex flex-col gap-space-xs">
+                        <div class="flex justify-between font-label-sm text-label-sm">
+                            <span class="text-on-surface-variant">μMurah</span>
+                            <span class="font-code-num text-code-num text-primary" id="mu-harga-murah">{{ initial_result.fuzzifikasi.harga.Murah }}</span>
                         </div>
-                        <div class="p-2.5 rounded-xl bg-red-50 border border-red-100">
-                            <span class="block text-[11px] font-sans font-bold text-red-700">&mu; Mahal</span>
-                            <span class="text-base font-extrabold text-red-900" id="mu-harga-mahal">{{ initial_result.fuzzifikasi.harga.Mahal }}</span>
+                        <div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
+                            <div class="bg-primary h-full transition-all duration-300" id="bar-mu-murah" style="width:0%"></div>
                         </div>
                     </div>
-                </div>
-
-                <!-- Mu Kebersihan -->
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-                    <div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-2">
-                        <span><i class="fa-solid fa-sparkles text-emerald-500 mr-1.5"></i> Himpunan Kebersihan</span>
-                        <span class="text-slate-400 font-mono" id="label-val-kebersihan">{{ default_kebersihan }}/10</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2 text-center font-mono">
-                        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-100">
-                            <span class="block text-[11px] font-sans font-bold text-amber-700">&mu; Kotor</span>
-                            <span class="text-base font-extrabold text-amber-900" id="mu-kebersihan-kotor">{{ initial_result.fuzzifikasi.kebersihan.Kotor }}</span>
+                    <div class="flex flex-col gap-space-xs">
+                        <div class="flex justify-between font-label-sm text-label-sm">
+                            <span class="text-on-surface-variant">μMahal</span>
+                            <span class="font-code-num text-code-num text-secondary" id="mu-harga-mahal">{{ initial_result.fuzzifikasi.harga.Mahal }}</span>
                         </div>
-                        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100">
-                            <span class="block text-[11px] font-sans font-bold text-emerald-700">&mu; Bersih</span>
-                            <span class="text-base font-extrabold text-emerald-900" id="mu-kebersihan-bersih">{{ initial_result.fuzzifikasi.kebersihan.Bersih }}</span>
+                        <div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
+                            <div class="bg-secondary h-full transition-all duration-300" id="bar-mu-mahal" style="width:0%"></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Mu Jarak -->
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-                    <div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-2">
-                        <span><i class="fa-solid fa-location-dot text-blue-500 mr-1.5"></i> Himpunan Jarak</span>
-                        <span class="text-slate-400 font-mono" id="label-val-jarak">{{ default_jarak }} km</span>
+                <!-- Card Kebersihan -->
+                <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="font-title-md text-title-md text-on-surface flex items-center gap-space-xs">
+                            <i class="fa-solid fa-sparkles text-secondary text-sm"></i> Variabel: Higienitas
+                        </span>
+                        <span class="font-code-num text-code-num text-secondary" id="label-val-kebersihan">{{ default_kebersihan }}/10</span>
                     </div>
-                    <div class="grid grid-cols-2 gap-2 text-center font-mono">
-                        <div class="p-2.5 rounded-xl bg-cyan-50 border border-cyan-100">
-                            <span class="block text-[11px] font-sans font-bold text-cyan-700">&mu; Dekat</span>
-                            <span class="text-base font-extrabold text-cyan-900" id="mu-jarak-dekat">{{ initial_result.fuzzifikasi.jarak.Dekat }}</span>
+                    <div class="flex flex-col gap-space-xs">
+                        <div class="flex justify-between font-label-sm text-label-sm">
+                            <span class="text-on-surface-variant">μKotor</span>
+                            <span class="font-code-num text-code-num text-secondary" id="mu-kebersihan-kotor">{{ initial_result.fuzzifikasi.kebersihan.Kotor }}</span>
                         </div>
-                        <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-100">
-                            <span class="block text-[11px] font-sans font-bold text-indigo-700">&mu; Jauh</span>
-                            <span class="text-base font-extrabold text-indigo-900" id="mu-jarak-jauh">{{ initial_result.fuzzifikasi.jarak.Jauh }}</span>
+                        <div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
+                            <div class="bg-secondary-container h-full transition-all duration-300" id="bar-mu-kotor" style="width:0%"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-space-xs">
+                        <div class="flex justify-between font-label-sm text-label-sm">
+                            <span class="text-on-surface-variant">μBersih</span>
+                            <span class="font-code-num text-code-num text-primary" id="mu-kebersihan-bersih">{{ initial_result.fuzzifikasi.kebersihan.Bersih }}</span>
+                        </div>
+                        <div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
+                            <div class="bg-primary h-full transition-all duration-300" id="bar-mu-bersih" style="width:0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Jarak -->
+                <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col gap-space-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="font-title-md text-title-md text-on-surface flex items-center gap-space-xs">
+                            <i class="fa-solid fa-location-dot text-primary text-sm"></i> Variabel: Jarak
+                        </span>
+                        <span class="font-code-num text-code-num text-primary" id="label-val-jarak">{{ default_jarak }} km</span>
+                    </div>
+                    <div class="flex flex-col gap-space-xs">
+                        <div class="flex justify-between font-label-sm text-label-sm">
+                            <span class="text-on-surface-variant">μDekat</span>
+                            <span class="font-code-num text-code-num text-primary" id="mu-jarak-dekat">{{ initial_result.fuzzifikasi.jarak.Dekat }}</span>
+                        </div>
+                        <div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
+                            <div class="bg-primary h-full transition-all duration-300" id="bar-mu-dekat" style="width:0%"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-space-xs">
+                        <div class="flex justify-between font-label-sm text-label-sm">
+                            <span class="text-on-surface-variant">μJauh</span>
+                            <span class="font-code-num text-code-num text-secondary" id="mu-jarak-jauh">{{ initial_result.fuzzifikasi.jarak.Jauh }}</span>
+                        </div>
+                        <div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
+                            <div class="bg-secondary h-full transition-all duration-300" id="bar-mu-jauh" style="width:0%"></div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Visualisasi Kurva Chart.js (7 Kolom) -->
-            <div class="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-200/80 card-subtle-shadow flex flex-col">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">
-                        <i class="fa-solid fa-chart-line text-crispy-600 mr-1.5"></i> Visualisasi Kurva Keanggotaan
+            <!-- Kolom Kanan: Visualisasi Chart.js -->
+            <div class="lg:col-span-7 bg-surface-container-lowest p-space-md lg:p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+                <div class="flex flex-wrap items-center justify-between gap-space-sm pb-space-xs border-b border-surface-container-high">
+                    <span class="font-title-md text-title-md text-on-surface flex items-center gap-space-xs">
+                        <i class="fa-solid fa-chart-line text-primary text-sm"></i> Visualisasi Himpunan Fuzzy
                     </span>
-
-                    <!-- Tabs Chart -->
-                    <div class="flex space-x-1">
-                        <button type="button" class="tab-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-crispy-600 text-white" data-target="tab-harga">Harga</button>
-                        <button type="button" class="tab-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200" data-target="tab-kebersihan">Kebersihan</button>
-                        <button type="button" class="tab-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200" data-target="tab-jarak">Jarak</button>
-                        <button type="button" class="tab-btn px-2.5 py-1 text-xs font-bold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200" data-target="tab-output">Output</button>
+                    <div class="flex items-center gap-space-xs bg-surface-container-low p-1 rounded-lg">
+                        <button type="button" class="tab-btn px-space-sm py-space-xs rounded-lg font-label-sm text-label-sm bg-surface-container-lowest text-primary shadow-sm" data-target="tab-harga">Harga</button>
+                        <button type="button" class="tab-btn px-space-sm py-space-xs rounded-lg font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface" data-target="tab-kebersihan">Higienitas</button>
+                        <button type="button" class="tab-btn px-space-sm py-space-xs rounded-lg font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface" data-target="tab-jarak">Jarak</button>
+                        <button type="button" class="tab-btn px-space-sm py-space-xs rounded-lg font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface" data-target="tab-output">Output (Z)</button>
                     </div>
                 </div>
 
-                <!-- Containers for Canvas -->
                 <div class="relative flex-grow h-64 sm:h-72">
                     <div id="tab-harga" class="tab-content w-full h-full">
                         <canvas id="chartHarga"></canvas>
@@ -237,50 +283,58 @@
         </div>
     </section>
 
-    <!-- STEP 2: EVALUASI 8 RULE BASE (INFERENSI MIN) -->
-    <section class="space-y-4">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-                <span class="w-7 h-7 rounded-lg bg-crispy-600 text-white flex items-center justify-center text-xs font-black">2</span>
-                <h2 class="text-xl font-extrabold text-slate-900">Tahap 2: Evaluasi 8 Rule Base (Inferensi MIN)</h2>
+    <!-- SECTION 3: INFERENSI 8 RULE BASE -->
+    <section class="flex flex-col gap-space-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+            <div class="flex items-center gap-space-sm">
+                <div class="w-8 h-8 rounded-lg bg-primary-fixed text-primary flex items-center justify-center font-title-md text-title-md">3</div>
+                <div>
+                    <h2 class="font-headline-sm text-headline-sm text-on-surface">LANGKAH 2: INFERENSI 8 RULE BASE TSUKAMOTO (OPERASI MIN)</h2>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant">Evaluasi implikasi Min (α-predikat) dan defuzzifikasi mononton monotonik z untuk masing-masing aturan.</p>
+                </div>
             </div>
-            <span class="text-xs font-bold text-slate-500">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block mr-1"></span> Baris hijau = Rule aktif berkontribusi (&alpha; > 0)
-            </span>
+            <div class="bg-surface-container-low px-space-md py-space-xs rounded-full font-label-sm text-label-sm text-primary flex items-center gap-space-xs self-start sm:self-auto">
+                <span class="material-symbols-outlined text-[16px]">rule</span>
+                <span>8 Kombinasi Basis Pengetahuan</span>
+            </div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden card-subtle-shadow">
+        <div class="w-full bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead>
-                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase tracking-wider font-extrabold">
-                            <th class="py-3 px-4">Rule</th>
-                            <th class="py-3 px-4">Kondisi Anteseden (IF...)</th>
-                            <th class="py-3 px-4">Operasi MIN (&alpha;-predikat)</th>
-                            <th class="py-3 px-4">Konsekuen (THEN)</th>
-                            <th class="py-3 px-4 text-right">Nilai z_i</th>
-                            <th class="py-3 px-4 text-right">&alpha;_i &times; z_i</th>
+                <table class="w-full text-left font-body-sm text-body-sm">
+                    <thead class="bg-surface-container font-label-sm text-label-sm text-on-surface uppercase tracking-wider">
+                        <tr>
+                            <th class="py-space-md px-space-md">Rule</th>
+                            <th class="py-space-md px-space-md">Kondisi Anteseden (IF...)</th>
+                            <th class="py-space-md px-space-md">Operasi MIN (α-predikat)</th>
+                            <th class="py-space-md px-space-md">Konsekuen (THEN)</th>
+                            <th class="py-space-md px-space-md text-right">Nilai z_i</th>
+                            <th class="py-space-md px-space-md text-right">α_i × z_i</th>
                         </tr>
                     </thead>
-                    <tbody id="rules-table-body" class="divide-y divide-slate-100 font-mono">
+                    <tbody id="rules-table-body" class="text-on-surface divide-y divide-surface-container-low font-mono">
                         {% for r in initial_result.inferensi %}
-                        <tr class="rule-row transition-colors {% if r.alpha > 0 %}bg-emerald-50/40 font-bold{% else %}text-slate-400{% endif %}" id="rule-row-{{ r.rule }}">
-                            <td class="py-3 px-4 font-black {% if r.alpha > 0 %}text-emerald-700{% else %}text-slate-400{% endif %}">{{ r.rule }}</td>
-                            <td class="py-3 px-4 font-sans text-slate-700">
-                                Harga <span class="font-bold">{{ r.harga_set }}</span> &amp; Kebersihan <span class="font-bold">{{ r.kebersihan_set }}</span> &amp; Jarak <span class="font-bold">{{ r.jarak_set }}</span>
+                        <tr class="transition-colors {% if r.alpha > 0 %}bg-primary-fixed/20{% else %}hover:bg-surface-container-low{% endif %}" id="rule-row-{{ r.rule }}">
+                            <td class="py-space-sm px-space-md font-code-num text-code-num font-bold {% if r.alpha > 0 %}text-primary{% else %}text-on-surface-variant{% endif %}">{{ r.rule }}</td>
+                            <td class="py-space-sm px-space-md font-sans">
+                                Harga <span class="font-semibold text-on-surface">{{ r.harga_set }}</span>
+                                &amp; Kebersihan <span class="font-semibold text-on-surface">{{ r.kebersihan_set }}</span>
+                                &amp; Jarak <span class="font-semibold text-on-surface">{{ r.jarak_set }}</span>
                             </td>
-                            <td class="py-3 px-4">
-                                min({{ r.mu_harga }}, {{ r.mu_kebersihan }}, {{ r.mu_jarak }}) = <span class="font-black {% if r.alpha > 0 %}text-emerald-600{% endif %}">{{ r.alpha }}</span>
+                            <td class="py-space-sm px-space-md font-code-num text-code-num">
+                                min({{ r.mu_harga }}, {{ r.mu_kebersihan }}, {{ r.mu_jarak }}) = <span class="font-bold {% if r.alpha > 0 %}text-primary{% endif %}">{{ r.alpha }}</span>
                             </td>
-                            <td class="py-3 px-4 font-sans">
+                            <td class="py-space-sm px-space-md">
                                 {% if r.konsekuen == 'Direkomendasikan' %}
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Direkomendasikan</span>
+                                <span class="inline-block px-space-xs py-0.5 rounded font-label-sm text-label-sm bg-primary-fixed text-primary">Direkomendasikan</span>
+                                {% elif r.konsekuen == 'Cukup Direkomendasikan' %}
+                                <span class="inline-block px-space-xs py-0.5 rounded font-label-sm text-label-sm bg-secondary-fixed text-secondary">Cukup Direkomendasikan</span>
                                 {% else %}
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800">Tdk Direkomendasikan</span>
+                                <span class="inline-block px-space-xs py-0.5 rounded font-label-sm text-label-sm bg-surface-container-high text-on-surface-variant">Tdk Direkomendasikan</span>
                                 {% endif %}
                             </td>
-                            <td class="py-3 px-4 text-right font-bold text-slate-800">{{ r.z }}</td>
-                            <td class="py-3 px-4 text-right font-black {% if r.alpha > 0 %}text-emerald-700{% else %}text-slate-400{% endif %}">{{ r.alpha_z }}</td>
+                            <td class="py-space-sm px-space-md font-code-num text-code-num text-right">{{ r.z }}</td>
+                            <td class="py-space-sm px-space-md font-code-num text-code-num text-right font-semibold {% if r.alpha > 0 %}text-primary{% else %}text-on-surface-variant{% endif %}">{{ r.alpha_z }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -289,98 +343,146 @@
         </div>
     </section>
 
-    <!-- STEP 3 & 4: DEFUZZIFIKASI & SKOR AKHIR -->
-    <section class="space-y-4">
-        <div class="flex items-center space-x-2">
-            <span class="w-7 h-7 rounded-lg bg-crispy-600 text-white flex items-center justify-center text-xs font-black">3 &amp; 4</span>
-            <h2 class="text-xl font-extrabold text-slate-900">Tahap 3 &amp; 4: Defuzzifikasi &amp; Hasil Rekomendasi Akhir</h2>
+    <!-- SECTION 4: DEFUZZIFIKASI & HASIL AKHIR -->
+    <section class="flex flex-col gap-space-md">
+        <div class="flex items-center gap-space-sm">
+            <div class="w-8 h-8 rounded-lg bg-primary-fixed text-primary flex items-center justify-center font-title-md text-title-md">4</div>
+            <div>
+                <h2 class="font-headline-sm text-headline-sm text-on-surface">LANGKAH 3 &amp; 4: DEFUZZIFIKASI &amp; KEPUTUSAN AKHIR</h2>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Menghitung rata-rata terbobot Tsukamoto (Weighted Average Defuzzification) untuk memperoleh skor crisp tunggal.</p>
+            </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Box Rumus & Rincian Perkalian (7 Kolom) -->
-            <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 card-subtle-shadow space-y-6">
-                <div>
-                    <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-700 flex items-center">
-                        <i class="fa-solid fa-square-root-variable text-crispy-600 mr-2"></i> Perhitungan Weighted Average
-                    </h3>
-                    <p class="text-xs text-slate-500 mt-1">Menggabungkan seluruh kontribusi rule aktif dengan bobot &alpha;-predikat masing-masing.</p>
-                </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+            <!-- Kiri: Formulasi Matematis -->
+            <div class="lg:col-span-7 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+                <span class="font-title-md text-title-md text-on-surface">Formulasi Matematika Tsukamoto</span>
 
-                <!-- Equation Display Box -->
-                <div class="p-5 rounded-2xl bg-slate-900 text-white font-mono text-center space-y-2 shadow-inner">
-                    <span class="text-xs text-slate-400 uppercase tracking-widest block font-sans">Rumus Tsukamoto</span>
-                    <div class="text-base sm:text-lg font-black text-amber-300">
-                        Z = &sum;(&alpha;_i &times; z_i) / &sum;(&alpha;_i)
+                <div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-space-sm">
+                    <div class="flex items-center gap-space-sm font-label-md text-label-md text-on-surface">
+                        <span class="material-symbols-outlined text-primary text-[20px]">functions</span>
+                        <span>Rumus Centroid Terbobot:</span>
                     </div>
-                    <div class="text-sm text-slate-300 pt-2 border-t border-slate-800 flex items-center justify-center space-x-3">
-                        <span id="formula-pembilang" class="text-emerald-400 font-bold">{{ initial_result.defuzzifikasi.total_alpha_z }}</span>
-                        <span>&divide;</span>
-                        <span id="formula-penyebut" class="text-cyan-400 font-bold">{{ initial_result.defuzzifikasi.total_alpha }}</span>
-                        <span>=</span>
-                        <span id="formula-hasil" class="text-amber-400 font-black text-lg">{{ initial_result.skor }}</span>
+                    <div class="p-space-sm bg-surface-container-lowest rounded-lg font-code-num text-code-num text-primary overflow-x-auto text-center">
+                        Z* = &sum;(&alpha;_i &times; z_i) / &sum;(&alpha;_i) = (&alpha;1&times;z1 + ... + &alpha;8&times;z8) / (&alpha;1 + ... + &alpha;8)
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-4 text-xs font-mono">
-                    <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100">
-                        <span class="block text-slate-500 font-sans font-bold text-[11px]">&sum;(&alpha; &times; z) Pembilang</span>
-                        <span id="val-total-alpha-z" class="text-lg font-extrabold text-emerald-800">{{ initial_result.defuzzifikasi.total_alpha_z }}</span>
+                <div class="flex flex-col gap-space-xs font-body-sm text-body-sm">
+                    <div class="flex justify-between py-space-xs border-b border-surface-container-low">
+                        <span class="text-on-surface-variant">&sum;(&alpha;_i &times; z_i) Pembilang:</span>
+                        <span class="font-code-num text-code-num text-on-surface" id="formula-pembilang">{{ initial_result.defuzzifikasi.total_alpha_z }}</span>
                     </div>
-                    <div class="p-4 rounded-xl bg-cyan-50/70 border border-cyan-100">
-                        <span class="block text-slate-500 font-sans font-bold text-[11px]">&sum;&alpha; Penyebut</span>
-                        <span id="val-total-alpha" class="text-lg font-extrabold text-cyan-800">{{ initial_result.defuzzifikasi.total_alpha }}</span>
+                    <div class="flex justify-between py-space-xs border-b border-surface-container-low">
+                        <span class="text-on-surface-variant">&sum;(&alpha;_i) Penyebut:</span>
+                        <span class="font-code-num text-code-num text-on-surface" id="formula-penyebut">{{ initial_result.defuzzifikasi.total_alpha }}</span>
+                    </div>
+                    <div class="flex justify-between py-space-xs border-b border-surface-container-low">
+                        <span class="text-on-surface-variant">Kalkulasi Akhir:</span>
+                        <span class="font-code-num text-code-num text-primary font-bold" id="formula-hasil">{{ initial_result.defuzzifikasi.total_alpha_z }} / {{ initial_result.defuzzifikasi.total_alpha }} = {{ initial_result.skor }}</span>
+                    </div>
+                </div>
+
+                <!-- Linguistic Partition Guide -->
+                <div class="flex flex-col gap-space-xs pt-space-xs">
+                    <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Acuan Partisi Linguistik Output:</span>
+                    <div class="grid grid-cols-3 gap-space-xs text-center font-label-sm text-label-sm">
+                        <div class="p-space-xs rounded-lg bg-surface-container-low text-error">
+                            <span class="block font-bold">Kurang</span>
+                            <span>Z &le; 40.00</span>
+                        </div>
+                        <div class="p-space-xs rounded-lg bg-surface-container-low text-secondary">
+                            <span class="block font-bold">Cukup</span>
+                            <span>40.01 – 70.00</span>
+                        </div>
+                        <div class="p-space-xs rounded-lg bg-surface-container-low text-primary">
+                            <span class="block font-bold">Sangat Rekomendasi</span>
+                            <span>Z &gt; 70.00</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Score Result & Category Badge (5 Kolom) -->
-            <div class="lg:col-span-5 bg-gradient-to-b from-white to-orange-50/50 p-6 sm:p-8 rounded-3xl border border-orange-100 card-subtle-shadow flex flex-col justify-between text-center">
-                <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Skor Rekomendasi Akhir</span>
-                    
-                    <!-- Circular Score Gauge Display -->
-                    <div class="w-36 h-36 rounded-full mx-auto my-4 flex flex-col items-center justify-center border-4 border-crispy-500 bg-white shadow-lg relative">
-                        <span id="display-score-large" class="text-4xl font-black text-slate-900 tracking-tight font-mono">
-                            {{ initial_result.skor }}
-                        </span>
-                        <span class="text-[11px] font-bold text-slate-400">SKOR / 100</span>
+            <!-- Kanan: Result Card dengan SVG Gauge -->
+            <div class="lg:col-span-5 bg-surface-container-lowest p-space-lg rounded-xl shadow-md flex flex-col justify-between gap-space-lg relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-secondary to-primary"></div>
+
+                <div class="flex flex-col gap-space-md">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Hasil Akhir Keputusan SPK</span>
+                        <span class="font-label-sm text-label-sm px-space-sm py-space-xs rounded-full bg-primary-fixed text-primary font-bold" id="badge-dominant-rule">Rule Dominan</span>
                     </div>
 
-                    <!-- Category Status Badge -->
-                    <div id="badge-category-container">
-                        {% if initial_result.skor >= 70 %}
-                        <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300">
-                            <i class="fa-solid fa-circle-check text-emerald-600 mr-2"></i> Sangat Direkomendasikan
-                        </span>
-                        {% elif initial_result.skor >= 40 %}
-                        <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-extrabold bg-amber-50 text-amber-800 border border-amber-300">
-                            <i class="fa-solid fa-circle-exclamation text-amber-600 mr-2"></i> Cukup Direkomendasikan
-                        </span>
-                        {% else %}
-                        <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-extrabold bg-red-50 text-red-800 border border-red-300">
-                            <i class="fa-solid fa-circle-xmark text-red-600 mr-2"></i> Kurang Direkomendasikan
-                        </span>
-                        {% endif %}
-                    </div>
+                    <!-- SVG Radial Gauge -->
+                    <div class="flex items-center gap-space-lg py-space-sm">
+                        <div class="relative w-28 h-28 flex-shrink-0 flex items-center justify-center">
+                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                                <path class="text-surface-container-high"
+                                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                      fill="none" stroke="currentColor" stroke-width="3.5"></path>
+                                <path class="text-primary transition-all duration-700 ease-out"
+                                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                      fill="none" stroke="currentColor"
+                                      stroke-dasharray="{{ initial_result.skor }}, 100"
+                                      stroke-linecap="round" stroke-width="3.5"
+                                      id="score-circle-path"></path>
+                            </svg>
+                            <div class="absolute flex flex-col items-center justify-center">
+                                <span class="font-headline-md text-headline-md text-on-surface" id="display-score-large">{{ initial_result.skor }}</span>
+                                <span class="font-label-sm text-label-sm text-outline">/ 100</span>
+                            </div>
+                        </div>
 
-                    <p id="display-narrative" class="text-xs text-slate-600 mt-4 leading-relaxed">
-                        {% if initial_result.skor >= 70 %}
-                        Kedai ini memenuhi kriteria ideal dengan kombinasi harga terjangkau, kebersihan prima, dan jarak terjangkau.
-                        {% elif initial_result.skor >= 40 %}
-                        Kedai ini cukup layak dipertimbangkan meskipun terdapat kompromi pada salah satu faktor.
-                        {% else %}
-                        Kedai ini kurang direkomendasikan karena harga yang relatif mahal atau jarak/kebersihan yang kurang memadai.
-                        {% endif %}
-                    </p>
+                        <div class="flex flex-col gap-space-xs">
+                            <div id="badge-category-container">
+                                {% if initial_result.skor >= 70 %}
+                                <div class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-primary-fixed text-primary font-title-md text-title-md self-start">
+                                    <span class="material-symbols-outlined text-[18px]">verified</span>
+                                    <span>SANGAT DIREKOMENDASIKAN</span>
+                                </div>
+                                {% elif initial_result.skor >= 40 %}
+                                <div class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-secondary-fixed text-secondary font-title-md text-title-md self-start">
+                                    <span class="material-symbols-outlined text-[18px]">verified</span>
+                                    <span>CUKUP DIREKOMENDASIKAN</span>
+                                </div>
+                                {% else %}
+                                <div class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-high text-on-surface-variant font-title-md text-title-md self-start">
+                                    <span class="material-symbols-outlined text-[18px]">cancel</span>
+                                    <span>KURANG DIREKOMENDASIKAN</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <p class="font-body-sm text-body-sm text-on-surface-variant" id="display-narrative">
+                                {% if initial_result.skor >= 70 %}
+                                Kedai ini memenuhi kriteria ideal dengan kombinasi harga terjangkau, kebersihan prima, dan jarak terjangkau.
+                                {% elif initial_result.skor >= 40 %}
+                                Kedai ini cukup layak dipertimbangkan meskipun terdapat kompromi pada salah satu faktor.
+                                {% else %}
+                                Kedai ini kurang direkomendasikan karena harga yang relatif mahal atau jarak/kebersihan yang kurang memadai.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Action Button: Simpan ke Firebase -->
-                <div class="pt-6 border-t border-orange-100/80 mt-6 space-y-2">
-                    <button id="btn-save-firebase" type="button" 
-                            class="w-full inline-flex items-center justify-center px-5 py-3 rounded-xl text-xs font-black text-white bg-crispy-600 hover:bg-crispy-700 shadow-md hover:shadow-lg transition-all active:scale-95">
-                        <i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan ke Riwayat Firebase
+                <!-- Tombol Simpan & val sumur -->
+                <div class="flex flex-col gap-space-sm pt-space-xs border-t border-surface-container-high">
+                    <div class="grid grid-cols-2 gap-space-sm text-xs font-mono">
+                        <div class="p-space-sm rounded-lg bg-surface-container-low">
+                            <span class="block font-sans font-bold text-on-surface-variant text-[11px] mb-0.5">&sum;(&alpha; &times; z)</span>
+                            <span class="text-base font-extrabold text-primary" id="val-total-alpha-z">{{ initial_result.defuzzifikasi.total_alpha_z }}</span>
+                        </div>
+                        <div class="p-space-sm rounded-lg bg-surface-container-low">
+                            <span class="block font-sans font-bold text-on-surface-variant text-[11px] mb-0.5">&sum;&alpha; Penyebut</span>
+                            <span class="text-base font-extrabold text-secondary" id="val-total-alpha">{{ initial_result.defuzzifikasi.total_alpha }}</span>
+                        </div>
+                    </div>
+                    <button id="btn-save-firebase" type="button"
+                            class="w-full inline-flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-md text-title-md transition-colors shadow-sm">
+                        <span class="material-symbols-outlined text-primary text-[20px]">cloud_upload</span>
+                        <span>Simpan Simulasi ke Firestore</span>
                     </button>
-                    <p class="text-[10px] text-slate-400">
+                    <p class="text-[11px] text-on-surface-variant text-center">
                         *Hasil dengan skor &ge; 40 otomatis dapat ditampilkan di etalase rekomendasi Dashboard.
                     </p>
                 </div>
@@ -396,75 +498,112 @@
 <script>
     // Initial data from Django
     const initialData = JSON.parse('{{ initial_result_json|escapejs }}');
-    
-    // Elements
-    const inputHargaNum = document.getElementById('input-harga-num');
+
+    // --- Elements ---
+    // Sliders only (no number inputs in new design)
     const inputHargaRange = document.getElementById('input-harga-range');
-    const inputKebersihanNum = document.getElementById('input-kebersihan-num');
     const inputKebersihanRange = document.getElementById('input-kebersihan-range');
-    const inputJarakNum = document.getElementById('input-jarak-num');
     const inputJarakRange = document.getElementById('input-jarak-range');
+
+    // Slider value badges
+    const displayHargaBadge = document.getElementById('display-harga-badge');
+    const displayKebersihanBadge = document.getElementById('display-kebersihan-badge');
+    const displayJarakBadge = document.getElementById('display-jarak-badge');
+
+    // Fuzzifikasi labels
+    const labelValHarga = document.getElementById('label-val-harga');
+    const labelValKebersihan = document.getElementById('label-val-kebersihan');
+    const labelValJarak = document.getElementById('label-val-jarak');
+
+    // Fuzzifikasi μ values
+    const muHargaMurah = document.getElementById('mu-harga-murah');
+    const muHargaMahal = document.getElementById('mu-harga-mahal');
+    const muKebersihanKotor = document.getElementById('mu-kebersihan-kotor');
+    const muKebersihanBersih = document.getElementById('mu-kebersihan-bersih');
+    const muJarakDekat = document.getElementById('mu-jarak-dekat');
+    const muJarakJauh = document.getElementById('mu-jarak-jauh');
+
+    // Fuzzifikasi progress bars
+    const barMuMurah = document.getElementById('bar-mu-murah');
+    const barMuMahal = document.getElementById('bar-mu-mahal');
+    const barMuKotor = document.getElementById('bar-mu-kotor');
+    const barMuBersih = document.getElementById('bar-mu-bersih');
+    const barMuDekat = document.getElementById('bar-mu-dekat');
+    const barMuJauh = document.getElementById('bar-mu-jauh');
 
     const presetSelect = document.getElementById('preset-shop-select');
     const btnReset = document.getElementById('btn-reset-default');
     const btnRecalc = document.getElementById('btn-recalc');
     const btnSaveFirebase = document.getElementById('btn-save-firebase');
 
+    // Defuzzifikasi & Result
+    const formulaPembilang = document.getElementById('formula-pembilang');
+    const formulaPenyebut = document.getElementById('formula-penyebut');
+    const formulaHasil = document.getElementById('formula-hasil');
+    const valTotalAlphaZ = document.getElementById('val-total-alpha-z');
+    const valTotalAlpha = document.getElementById('val-total-alpha');
+    const displayScoreLarge = document.getElementById('display-score-large');
+    const scoreCirclePath = document.getElementById('score-circle-path');
+    const badgeCategoryContainer = document.getElementById('badge-category-container');
+    const displayNarrative = document.getElementById('display-narrative');
+    const badgeDominantRule = document.getElementById('badge-dominant-rule');
+
     let currentCalculatedData = initialData;
 
-    // Initialize Chart.js
+    // Helper: format Rupiah
+    function formatRp(val) {
+        return 'Rp ' + Number(val).toLocaleString('id-ID');
+    }
+
+    // Update slider badges
+    function updateSliderBadges() {
+        const h = parseFloat(inputHargaRange.value);
+        const k = parseFloat(inputKebersihanRange.value);
+        const j = parseFloat(inputJarakRange.value);
+        if (displayHargaBadge) displayHargaBadge.textContent = formatRp(h);
+        if (displayKebersihanBadge) displayKebersihanBadge.textContent = k.toFixed(1) + ' / 10';
+        if (displayJarakBadge) displayJarakBadge.textContent = j.toFixed(1) + ' km';
+    }
+
+    // Initialize Chart.js & initial UI state
     document.addEventListener('DOMContentLoaded', () => {
         initFuzzyCharts(initialData);
+        updateUI(initialData);
     });
 
-    // Chart Tabs Switching
+    // Chart Tab Switching
     const tabButtons = document.querySelectorAll('.tab-btn');
     const tabContents = document.querySelectorAll('.tab-content');
     tabButtons.forEach(btn => {
         btn.addEventListener('click', () => {
             const targetId = btn.getAttribute('data-target');
             tabButtons.forEach(b => {
-                b.classList.remove('bg-crispy-600', 'text-white');
-                b.classList.add('bg-slate-100', 'text-slate-600');
+                b.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm', 'bg-crispy-600', 'text-white');
+                b.classList.add('text-on-surface-variant');
             });
-            btn.classList.remove('bg-slate-100', 'text-slate-600');
-            btn.classList.add('bg-crispy-600', 'text-white');
+            btn.classList.remove('text-on-surface-variant');
+            btn.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm');
 
-            tabContents.forEach(content => {
-                content.classList.add('hidden');
-            });
+            tabContents.forEach(content => content.classList.add('hidden'));
             document.getElementById(targetId)?.classList.remove('hidden');
         });
     });
 
-    // Dual Input Binding
-    function bindDualInput(numEl, rangeEl, onChangeCallback) {
-        numEl.addEventListener('input', () => {
-            rangeEl.value = numEl.value;
-            onChangeCallback();
-        });
-        rangeEl.addEventListener('input', () => {
-            numEl.value = rangeEl.value;
-            onChangeCallback();
-        });
-    }
-
     // Debounced API calculation
     let debounceTimer = null;
     function triggerCalculation() {
+        updateSliderBadges();
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(() => {
-            const harga = parseFloat(inputHargaNum.value);
-            const kebersihan = parseFloat(inputKebersihanNum.value);
-            const jarak = parseFloat(inputJarakNum.value);
+            const harga = parseFloat(inputHargaRange.value);
+            const kebersihan = parseFloat(inputKebersihanRange.value);
+            const jarak = parseFloat(inputJarakRange.value);
 
             if (isNaN(harga) || isNaN(kebersihan) || isNaN(jarak)) return;
 
             fetch("{% url 'api_calculate_fuzzy' %}", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ harga, kebersihan, jarak })
             })
             .then(res => res.json())
@@ -479,9 +618,19 @@
         }, 150);
     }
 
-    bindDualInput(inputHargaNum, inputHargaRange, triggerCalculation);
-    bindDualInput(inputKebersihanNum, inputKebersihanRange, triggerCalculation);
-    bindDualInput(inputJarakNum, inputJarakRange, triggerCalculation);
+    // Slider listeners
+    inputHargaRange.addEventListener('input', () => {
+        if (presetSelect) presetSelect.value = '';
+        triggerCalculation();
+    });
+    inputKebersihanRange.addEventListener('input', () => {
+        if (presetSelect) presetSelect.value = '';
+        triggerCalculation();
+    });
+    inputJarakRange.addEventListener('input', () => {
+        if (presetSelect) presetSelect.value = '';
+        triggerCalculation();
+    });
 
     if (btnRecalc) {
         btnRecalc.addEventListener('click', triggerCalculation);
@@ -492,11 +641,8 @@
         presetSelect.addEventListener('change', () => {
             const selected = presetSelect.options[presetSelect.selectedIndex];
             if (selected.value) {
-                inputHargaNum.value = selected.getAttribute('data-harga');
                 inputHargaRange.value = selected.getAttribute('data-harga');
-                inputKebersihanNum.value = selected.getAttribute('data-kebersihan');
                 inputKebersihanRange.value = selected.getAttribute('data-kebersihan');
-                inputJarakNum.value = selected.getAttribute('data-jarak');
                 inputJarakRange.value = selected.getAttribute('data-jarak');
                 triggerCalculation();
             }
@@ -506,89 +652,131 @@
     // Reset default
     if (btnReset) {
         btnReset.addEventListener('click', () => {
-            inputHargaNum.value = 15000;
             inputHargaRange.value = 15000;
-            inputKebersihanNum.value = 8.5;
             inputKebersihanRange.value = 8.5;
-            inputJarakNum.value = 2.0;
             inputJarakRange.value = 2.0;
-            if (presetSelect) presetSelect.value = "";
+            if (presetSelect) presetSelect.value = '';
             triggerCalculation();
         });
     }
 
-    // Update UI elements from calculation result
+    // Update UI from API result
     function updateUI(data) {
-        // Labels
-        document.getElementById('label-val-harga').textContent = `Rp${data.input.harga}`;
-        document.getElementById('label-val-kebersihan').textContent = `${data.input.kebersihan}/10`;
-        document.getElementById('label-val-jarak').textContent = `${data.input.jarak} km`;
+        const h = data.input.harga;
+        const k = data.input.kebersihan;
+        const j = data.input.jarak;
 
-        // Mu values
-        document.getElementById('mu-harga-murah').textContent = data.fuzzifikasi.harga.Murah;
-        document.getElementById('mu-harga-mahal').textContent = data.fuzzifikasi.harga.Mahal;
-        document.getElementById('mu-kebersihan-kotor').textContent = data.fuzzifikasi.kebersihan.Kotor;
-        document.getElementById('mu-kebersihan-bersih').textContent = data.fuzzifikasi.kebersihan.Bersih;
-        document.getElementById('mu-jarak-dekat').textContent = data.fuzzifikasi.jarak.Dekat;
-        document.getElementById('mu-jarak-jauh').textContent = data.fuzzifikasi.jarak.Jauh;
+        // Slider badges
+        if (displayHargaBadge) displayHargaBadge.textContent = formatRp(h);
+        if (displayKebersihanBadge) displayKebersihanBadge.textContent = parseFloat(k).toFixed(1) + ' / 10';
+        if (displayJarakBadge) displayJarakBadge.textContent = parseFloat(j).toFixed(1) + ' km';
 
-        // Table Rules
+        // Fuzzifikasi labels
+        if (labelValHarga) labelValHarga.textContent = `Rp${h}`;
+        if (labelValKebersihan) labelValKebersihan.textContent = `${k}/10`;
+        if (labelValJarak) labelValJarak.textContent = `${j} km`;
+
+        // μ values
+        const muH = data.fuzzifikasi.harga;
+        const muK = data.fuzzifikasi.kebersihan;
+        const muJ = data.fuzzifikasi.jarak;
+
+        if (muHargaMurah) muHargaMurah.textContent = muH.Murah;
+        if (muHargaMahal) muHargaMahal.textContent = muH.Mahal;
+        if (muKebersihanKotor) muKebersihanKotor.textContent = muK.Kotor;
+        if (muKebersihanBersih) muKebersihanBersih.textContent = muK.Bersih;
+        if (muJarakDekat) muJarakDekat.textContent = muJ.Dekat;
+        if (muJarakJauh) muJarakJauh.textContent = muJ.Jauh;
+
+        // Progress bars
+        if (barMuMurah) barMuMurah.style.width = (parseFloat(muH.Murah) * 100) + '%';
+        if (barMuMahal) barMuMahal.style.width = (parseFloat(muH.Mahal) * 100) + '%';
+        if (barMuKotor) barMuKotor.style.width = (parseFloat(muK.Kotor) * 100) + '%';
+        if (barMuBersih) barMuBersih.style.width = (parseFloat(muK.Bersih) * 100) + '%';
+        if (barMuDekat) barMuDekat.style.width = (parseFloat(muJ.Dekat) * 100) + '%';
+        if (barMuJauh) barMuJauh.style.width = (parseFloat(muJ.Jauh) * 100) + '%';
+
+        // Rules Table
         const tbody = document.getElementById('rules-table-body');
         if (tbody && data.inferensi) {
             tbody.innerHTML = '';
+            let highestAlpha = -1;
+            let dominantRuleId = '';
             data.inferensi.forEach(r => {
+                if (parseFloat(r.alpha) > highestAlpha) {
+                    highestAlpha = parseFloat(r.alpha);
+                    dominantRuleId = r.rule;
+                }
+            });
+
+            data.inferensi.forEach(r => {
+                const isActive = parseFloat(r.alpha) > 0;
+                const konsekuenHtml = r.konsekuen === 'Direkomendasikan'
+                    ? `<span class="inline-block px-2 py-0.5 rounded font-label-sm text-label-sm bg-primary-fixed text-primary">Direkomendasikan</span>`
+                    : r.konsekuen === 'Cukup Direkomendasikan'
+                    ? `<span class="inline-block px-2 py-0.5 rounded font-label-sm text-label-sm bg-secondary-fixed text-secondary">Cukup Direkomendasikan</span>`
+                    : `<span class="inline-block px-2 py-0.5 rounded font-label-sm text-label-sm bg-surface-container-high text-on-surface-variant">Tdk Direkomendasikan</span>`;
+
                 const tr = document.createElement('tr');
-                tr.className = `rule-row transition-colors ${r.alpha > 0 ? 'bg-emerald-50/40 font-bold' : 'text-slate-400'}`;
+                tr.className = `transition-colors ${isActive ? 'bg-primary-fixed/20' : 'hover:bg-surface-container-low'}`;
+                tr.id = `rule-row-${r.rule}`;
                 tr.innerHTML = `
-                    <td class="py-3 px-4 font-black ${r.alpha > 0 ? 'text-emerald-700' : 'text-slate-400'}">${r.rule}</td>
-                    <td class="py-3 px-4 font-sans text-slate-700">
-                        Harga <span class="font-bold">${r.harga_set}</span> &amp; Kebersihan <span class="font-bold">${r.kebersihan_set}</span> &amp; Jarak <span class="font-bold">${r.jarak_set}</span>
+                    <td class="py-space-sm px-space-md font-code-num text-code-num font-bold ${isActive ? 'text-primary' : 'text-on-surface-variant'}">${r.rule}</td>
+                    <td class="py-space-sm px-space-md font-sans">
+                        Harga <span class="font-semibold text-on-surface">${r.harga_set}</span>
+                        &amp; Kebersihan <span class="font-semibold text-on-surface">${r.kebersihan_set}</span>
+                        &amp; Jarak <span class="font-semibold text-on-surface">${r.jarak_set}</span>
                     </td>
-                    <td class="py-3 px-4">
-                        min(${r.mu_harga}, ${r.mu_kebersihan}, ${r.mu_jarak}) = <span class="font-black ${r.alpha > 0 ? 'text-emerald-600' : ''}">${r.alpha}</span>
+                    <td class="py-space-sm px-space-md font-code-num text-code-num">
+                        min(${r.mu_harga}, ${r.mu_kebersihan}, ${r.mu_jarak}) = <span class="font-bold ${isActive ? 'text-primary' : ''}">${r.alpha}</span>
                     </td>
-                    <td class="py-3 px-4 font-sans">
-                        ${r.konsekuen === 'Direkomendasikan' 
-                            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Direkomendasikan</span>'
-                            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800">Tdk Direkomendasikan</span>'}
-                    </td>
-                    <td class="py-3 px-4 text-right font-bold text-slate-800">${r.z}</td>
-                    <td class="py-3 px-4 text-right font-black ${r.alpha > 0 ? 'text-emerald-700' : 'text-slate-400'}">${r.alpha_z}</td>
+                    <td class="py-space-sm px-space-md">${konsekuenHtml}</td>
+                    <td class="py-space-sm px-space-md font-code-num text-code-num text-right">${r.z}</td>
+                    <td class="py-space-sm px-space-md font-code-num text-code-num text-right font-semibold ${isActive ? 'text-primary' : 'text-on-surface-variant'}">${r.alpha_z}</td>
                 `;
                 tbody.appendChild(tr);
             });
+
+            if (badgeDominantRule && dominantRuleId) {
+                badgeDominantRule.textContent = `Rule #${dominantRuleId} Paling Dominan (α = ${highestAlpha.toFixed(2)})`;
+            }
         }
 
-        // Defuzzification Formula Breakdown
-        document.getElementById('formula-pembilang').textContent = data.defuzzifikasi.total_alpha_z;
-        document.getElementById('formula-penyebut').textContent = data.defuzzifikasi.total_alpha;
-        document.getElementById('formula-hasil').textContent = data.skor;
-        document.getElementById('val-total-alpha-z').textContent = data.defuzzifikasi.total_alpha_z;
-        document.getElementById('val-total-alpha').textContent = data.defuzzifikasi.total_alpha;
+        // Defuzzifikasi
+        if (formulaPembilang) formulaPembilang.textContent = data.defuzzifikasi.total_alpha_z;
+        if (formulaPenyebut) formulaPenyebut.textContent = data.defuzzifikasi.total_alpha;
+        if (formulaHasil) formulaHasil.textContent = `${data.defuzzifikasi.total_alpha_z} / ${data.defuzzifikasi.total_alpha} = ${data.skor}`;
+        if (valTotalAlphaZ) valTotalAlphaZ.textContent = data.defuzzifikasi.total_alpha_z;
+        if (valTotalAlpha) valTotalAlpha.textContent = data.defuzzifikasi.total_alpha;
 
-        // Large Score & Badge
-        document.getElementById('display-score-large').textContent = data.skor;
-        const badgeContainer = document.getElementById('badge-category-container');
-        const narrative = document.getElementById('display-narrative');
+        // Score gauge & badge
+        const skor = parseFloat(data.skor);
+        if (displayScoreLarge) displayScoreLarge.textContent = data.skor;
+        if (scoreCirclePath) scoreCirclePath.setAttribute('stroke-dasharray', `${skor.toFixed(1)}, 100`);
 
-        if (data.skor >= 70) {
-            badgeContainer.innerHTML = `
-                <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-300">
-                    <i class="fa-solid fa-circle-check text-emerald-600 mr-2"></i> Sangat Direkomendasikan
-                </span>`;
-            narrative.textContent = "Kedai ini memenuhi kriteria ideal dengan kombinasi harga terjangkau, kebersihan prima, dan jarak terjangkau.";
-        } else if (data.skor >= 40) {
-            badgeContainer.innerHTML = `
-                <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-extrabold bg-amber-50 text-amber-800 border border-amber-300">
-                    <i class="fa-solid fa-circle-exclamation text-amber-600 mr-2"></i> Cukup Direkomendasikan
-                </span>`;
-            narrative.textContent = "Kedai ini cukup layak dipertimbangkan meskipun terdapat kompromi pada salah satu faktor.";
-        } else {
-            badgeContainer.innerHTML = `
-                <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-extrabold bg-red-50 text-red-800 border border-red-300">
-                    <i class="fa-solid fa-circle-xmark text-red-600 mr-2"></i> Kurang Direkomendasikan
-                </span>`;
-            narrative.textContent = "Kedai ini kurang direkomendasikan karena harga yang relatif mahal atau jarak/kebersihan yang kurang memadai.";
+        if (badgeCategoryContainer) {
+            if (skor >= 70) {
+                badgeCategoryContainer.innerHTML = `
+                    <div class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-primary-fixed text-primary font-title-md text-title-md self-start">
+                        <span class="material-symbols-outlined text-[18px]">verified</span>
+                        <span>SANGAT DIREKOMENDASIKAN</span>
+                    </div>`;
+                if (displayNarrative) displayNarrative.textContent = "Kedai ini memenuhi kriteria ideal dengan kombinasi harga terjangkau, kebersihan prima, dan jarak terjangkau.";
+            } else if (skor >= 40) {
+                badgeCategoryContainer.innerHTML = `
+                    <div class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-secondary-fixed text-secondary font-title-md text-title-md self-start">
+                        <span class="material-symbols-outlined text-[18px]">verified</span>
+                        <span>CUKUP DIREKOMENDASIKAN</span>
+                    </div>`;
+                if (displayNarrative) displayNarrative.textContent = "Kedai ini cukup layak dipertimbangkan meskipun terdapat kompromi pada salah satu faktor.";
+            } else {
+                badgeCategoryContainer.innerHTML = `
+                    <div class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-high text-on-surface-variant font-title-md text-title-md self-start">
+                        <span class="material-symbols-outlined text-[18px]">cancel</span>
+                        <span>KURANG DIREKOMENDASIKAN</span>
+                    </div>`;
+                if (displayNarrative) displayNarrative.textContent = "Kedai ini kurang direkomendasikan karena harga yang relatif mahal atau jarak/kebersihan yang kurang memadai.";
+            }
         }
     }
 
@@ -597,20 +785,17 @@
         btnSaveFirebase.addEventListener('click', () => {
             const shopName = (presetSelect && presetSelect.value) ? presetSelect.value : `Simulasi ${new Date().toLocaleTimeString('id-ID')}`;
             btnSaveFirebase.disabled = true;
-            btnSaveFirebase.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Menyimpan...';
+            btnSaveFirebase.innerHTML = '<span class="material-symbols-outlined text-[20px] animate-spin">refresh</span> <span>Menyimpan...</span>';
 
             fetch("{% url 'api_save_history' %}", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    nama: shopName,
-                    ...currentCalculatedData
-                })
+                body: JSON.stringify({ nama: shopName, ...currentCalculatedData })
             })
             .then(res => res.json())
             .then(res => {
                 btnSaveFirebase.disabled = false;
-                btnSaveFirebase.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan ke Riwayat Firebase';
+                btnSaveFirebase.innerHTML = '<span class="material-symbols-outlined text-primary text-[20px]">cloud_upload</span> <span>Simpan Simulasi ke Firestore</span>';
                 if (res.success) {
                     alert("Sukses! Hasil perhitungan berhasil disimpan ke Firebase.");
                 } else {
@@ -619,7 +804,7 @@
             })
             .catch(err => {
                 btnSaveFirebase.disabled = false;
-                btnSaveFirebase.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan ke Riwayat Firebase';
+                btnSaveFirebase.innerHTML = '<span class="material-symbols-outlined text-primary text-[20px]">cloud_upload</span> <span>Simpan Simulasi ke Firestore</span>';
                 alert("Terjadi kesalahan jaringan.");
             });
         });

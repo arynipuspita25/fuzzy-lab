@@ -1,354 +1,1466 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Data Lab — Manajemen Master Data Kedai{% endblock %}
+{% block title %}Data Lab: Manajemen Master Kedai Ayam Crispy{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Styling khusus Leaflet di dalam modal */
+    .leaflet-popup-content-wrapper {
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        font-family: 'Inter', sans-serif;
+    }
+    .leaflet-container {
+        font-family: 'Inter', sans-serif;
+        z-index: 10;
+    }
+    .map-expanded {
+        height: 480px !important;
+        transition: height 0.3s ease-in-out;
+    }
+    .map-normal {
+        height: 230px !important;
+        transition: height 0.3s ease-in-out;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+<div class="w-full px-margin md:px-margin-tablet lg:px-margin-desktop py-space-xl flex flex-col gap-space-xl">
 
-    <!-- PAGE HEADER -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-orange-100 pb-6">
-        <div>
-            <div class="flex items-center space-x-2">
-                <span class="px-2.5 py-1 rounded-lg bg-orange-100 text-crispy-800 text-xs font-black uppercase tracking-wider">
-                    <i class="fa-solid fa-database mr-1"></i> Data Management
-                </span>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Data Lab Kedai</h1>
+    <!-- 1. HERO / HEADER SECTION -->
+    <div class="relative overflow-hidden rounded-2xl bg-surface-container-low p-space-lg md:p-space-xl shadow-sm border border-surface-container-high/60">
+        <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-space-lg">
+            <div class="max-w-2xl">
+                <div class="flex items-center gap-space-xs mb-space-xs flex-wrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm font-semibold tracking-wide">
+                        <span class="material-symbols-outlined text-[14px] mr-1">database</span> Master Repository
+                    </span>
+                    <span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-outline">
+                        <span class="material-symbols-outlined text-[14px] text-primary">cloud_done</span> Firestore Realtime Sync
+                    </span>
+                </div>
+                <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">
+                    Data Lab: Manajemen Master Kedai Ayam Crispy
+                </h1>
+                <p class="mt-space-xs font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                    Kelola database master kedai ayam crispy yang terintegrasi dengan Firebase Firestore. Tambahkan, perbarui, atau uji langsung kedai ke Fuzzy Lab dengan inferensi Tsukamoto.
+                </p>
             </div>
-            <p class="text-sm text-slate-600 mt-1.5">
-                Kelola master data kedai ayam crispy yang tersimpan di Firebase Firestore untuk digunakan pada sistem rekomendasi.
-            </p>
+            
+            <div class="flex items-center gap-space-md self-stretch md:self-auto">
+                <div class="flex-1 md:flex-initial flex items-center justify-between md:justify-start gap-space-md bg-surface-container-lowest px-space-lg py-space-md rounded-2xl shadow-sm border border-surface-container-high/60">
+                    <div class="flex items-center gap-space-sm">
+                        <div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined text-[24px]">storefront</span>
+                        </div>
+                        <div>
+                            <span class="block font-title-md text-title-md text-on-surface font-bold">{{ all_shops_count }} Kedai</span>
+                            <span class="block font-label-sm text-label-sm text-outline">Terverifikasi</span>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openAddModal();" class="inline-flex items-center justify-center gap-space-xs px-space-lg py-space-sm rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-md text-title-md shadow-md transition-all active:scale-95">
+                        <span class="material-symbols-outlined text-[20px]">add_circle</span>
+                        <span>+ Tambah Kedai Baru</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Visual highlight backdrop gradient -->
+        <div class="absolute -right-16 -top-24 w-80 h-80 rounded-full bg-gradient-to-br from-primary-fixed-dim/30 to-secondary-fixed/20 blur-3xl pointer-events-none"></div>
+    </div>
+
+    <!-- 2. QUICK STATS METRIC RIBBONS (4 KPI Cards) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+        <!-- KPI 1: Total Entri -->
+        <div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm border border-surface-container-high/60 flex items-center justify-between">
+            <div>
+                <span class="block font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Total Entri</span>
+                <span class="block font-headline-md text-headline-md text-on-surface mt-0.5 font-bold">{{ all_shops_count }} Kedai</span>
+                <span class="font-body-sm text-body-sm text-secondary flex items-center gap-1 mt-1 font-medium">
+                    <span class="material-symbols-outlined text-[14px]">sync</span> Firestore Aktif
+                </span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-surface-container-low flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-[24px]">analytics</span>
+            </div>
         </div>
 
-        <button id="btn-open-add-modal" type="button" 
-                class="inline-flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-crispy-600 hover:bg-crispy-700 shadow-md transition-all active:scale-95">
-            <i class="fa-solid fa-plus mr-1.5"></i> Tambah Kedai Baru
-        </button>
-    </div>
-
-    <!-- FILTER & SEARCH BAR -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
-        <form method="GET" action="{% url 'data_lab' %}" class="flex-grow w-full md:w-auto flex flex-col sm:flex-row items-center gap-3">
-            <!-- Search input -->
-            <div class="relative w-full sm:w-80">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="text" name="q" value="{{ query }}" placeholder="Cari nama kedai atau menu..." 
-                       class="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
+        <!-- KPI 2: Sangat Rekomendasi -->
+        <div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm border border-surface-container-high/60 flex items-center justify-between">
+            <div>
+                <span class="block font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Sangat Rekomendasi</span>
+                <span class="block font-headline-md text-headline-md text-on-surface mt-0.5 font-bold">{{ count_sangat }} Kedai</span>
+                <span class="font-body-sm text-body-sm text-emerald-700 flex items-center gap-1 mt-1 font-medium">
+                    <span class="material-symbols-outlined text-[14px]">verified</span> Nilai Z &ge; 70.0
+                </span>
             </div>
+            <div class="w-12 h-12 rounded-2xl bg-surface-container-low flex items-center justify-center text-secondary">
+                <span class="material-symbols-outlined text-[24px]">military_tech</span>
+            </div>
+        </div>
 
-            <!-- Sort By -->
-            <select name="sort" onchange="this.form.submit()" 
-                    class="w-full sm:w-auto py-2 pl-3 pr-8 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500 text-slate-700">
-                <option value="terbaru" {% if sort_by == 'terbaru' %}selected{% endif %}>Urutkan: Terbaru Ditambahkan</option>
-                <option value="nama_asc" {% if sort_by == 'nama_asc' %}selected{% endif %}>Nama Kedai (A - Z)</option>
-                <option value="harga_termurah" {% if sort_by == 'harga_termurah' %}selected{% endif %}>Harga Termurah</option>
-                <option value="harga_termahal" {% if sort_by == 'harga_termahal' %}selected{% endif %}>Harga Termahal</option>
-                <option value="kebersihan_tertinggi" {% if sort_by == 'kebersihan_tertinggi' %}selected{% endif %}>Kebersihan Tertinggi</option>
-                <option value="jarak_terdekat" {% if sort_by == 'jarak_terdekat' %}selected{% endif %}>Jarak Terdekat</option>
-            </select>
+        <!-- KPI 3: Rata-rata Harga -->
+        <div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm border border-surface-container-high/60 flex items-center justify-between">
+            <div>
+                <span class="block font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Rata-rata Harga</span>
+                <span class="block font-headline-md text-headline-md text-on-surface mt-0.5 font-bold">Rp {{ avg_harga|floatformat:0 }}</span>
+                <span class="font-body-sm text-body-sm text-outline flex items-center gap-1 mt-1 font-medium">
+                    <span class="material-symbols-outlined text-[14px]">payments</span> Skala Rp8rb - 30rb
+                </span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-surface-container-low flex items-center justify-center text-primary-container">
+                <span class="material-symbols-outlined text-[24px]">attach_money</span>
+            </div>
+        </div>
 
-            <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
-                Cari
-            </button>
-            {% if query %}
-            <a href="{% url 'data_lab' %}" class="text-xs text-red-600 hover:underline">Reset Filter</a>
-            {% endif %}
-        </form>
-
-        <span class="text-xs font-bold text-slate-500">
-            Total: <span class="text-crispy-600 font-black">{{ total_kedai }}</span> Kedai
-        </span>
+        <!-- KPI 4: Rata-rata Higienitas -->
+        <div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm border border-surface-container-high/60 flex items-center justify-between">
+            <div>
+                <span class="block font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Rata-rata Higienitas</span>
+                <span class="block font-headline-md text-headline-md text-on-surface mt-0.5 font-bold">{{ avg_kebersihan }} / 10</span>
+                <span class="font-body-sm text-body-sm text-emerald-700 flex items-center gap-1 mt-1 font-medium">
+                    <span class="material-symbols-outlined text-[14px]">clean_hands</span> Kondisi Layak
+                </span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-surface-container-low flex items-center justify-center text-secondary-container">
+                <span class="material-symbols-outlined text-[24px]">health_and_safety</span>
+            </div>
+        </div>
     </div>
 
-    <!-- TABLE MASTER KEDAI -->
-    <div class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden card-subtle-shadow">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+    <!-- 3. CONTROL TOOLBAR (Search, Categories, Sort) -->
+    <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md bg-surface-container-lowest p-space-md rounded-2xl shadow-sm border border-surface-container-high/60">
+        <!-- Search Input -->
+        <div class="relative flex-1 min-w-[280px]">
+            <span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+            <input type="text" id="searchInput" value="{{ query }}" placeholder="🔍 Cari nama kedai atau alamat / menu..."
+                   class="w-full bg-surface-container-low text-on-surface placeholder:text-outline pl-11 pr-space-md py-2.5 rounded-xl font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container transition-all border border-transparent focus:border-primary/40">
+        </div>
+
+        <!-- Filter Categories Tabs -->
+        <div class="flex items-center gap-space-xs overflow-x-auto pb-1 lg:pb-0" id="filterContainer">
+            <button type="button" class="filter-btn px-space-md py-2 rounded-xl bg-primary text-on-primary font-label-md text-label-md whitespace-nowrap transition-all shadow-sm font-semibold" data-filter="all">
+                Semua Data ({{ all_shops_count }})
+            </button>
+            <button type="button" class="filter-btn px-space-md py-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md whitespace-nowrap transition-all font-semibold" data-filter="sangat">
+                ⭐ Sangat Rekomendasi ({{ count_sangat }})
+            </button>
+            <button type="button" class="filter-btn px-space-md py-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md whitespace-nowrap transition-all font-semibold" data-filter="cukup">
+                👍 Cukup ({{ count_cukup }})
+            </button>
+            <button type="button" class="filter-btn px-space-md py-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md whitespace-nowrap transition-all font-semibold" data-filter="kurang">
+                ⚠️ Kurang Layak ({{ count_kurang }})
+            </button>
+        </div>
+
+        <!-- Sorting Dropdown -->
+        <div class="flex items-center gap-space-xs shrink-0">
+            <label for="sortSelector" class="font-label-sm text-label-sm text-outline whitespace-nowrap font-medium">Urutkan:</label>
+            <div class="relative">
+                <select id="sortSelector" class="appearance-none bg-surface-container-low text-on-surface py-2 pl-space-md pr-8 rounded-xl font-label-md text-label-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-container font-semibold border border-transparent">
+                    <option value="terbaru" {% if sort_by == 'terbaru' %}selected{% endif %}>Terbaru Ditambahkan</option>
+                    <option value="skor-tinggi" {% if sort_by == 'skor_tinggi' %}selected{% endif %}>Skor Tertinggi (Z*)</option>
+                    <option value="harga-terendah" {% if sort_by == 'harga_termurah' %}selected{% endif %}>Harga Terendah</option>
+                    <option value="jarak-terdekat" {% if sort_by == 'jarak_terdekat' %}selected{% endif %}>Jarak Terdekat</option>
+                </select>
+                <span class="material-symbols-outlined pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-outline text-[18px]">expand_more</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. DATA TABLE CONTAINER -->
+    <div class="bg-surface-container-lowest rounded-2xl shadow-sm border border-surface-container-high/60 overflow-hidden flex flex-col">
+        <div class="overflow-x-auto w-full">
+            <table class="w-full text-left border-collapse" id="kedaiTable">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-extrabold">
-                        <th class="py-3.5 px-5">Nama Kedai</th>
-                        <th class="py-3.5 px-5">Kisaran Harga</th>
-                        <th class="py-3.5 px-5">Kebersihan</th>
-                        <th class="py-3.5 px-5">Jarak Tempuh</th>
-                        <th class="py-3.5 px-5">Deskripsi / Catatan</th>
-                        <th class="py-3.5 px-5 text-right">Aksi Manajemen</th>
+                    <tr class="bg-surface-container-low text-outline font-label-sm text-label-sm uppercase tracking-wider font-bold">
+                        <th class="py-space-md px-space-md text-center w-14">NO</th>
+                        <th class="py-space-md px-space-lg">NAMA KEDAI</th>
+                        <th class="py-space-md px-space-md whitespace-nowrap">KISARAN HARGA</th>
+                        <th class="py-space-md px-space-md whitespace-nowrap">KEBERSIHAN</th>
+                        <th class="py-space-md px-space-md whitespace-nowrap">JARAK TEMPUH</th>
+                        <th class="py-space-md px-space-md whitespace-nowrap">STATUS REKOMENDASI TERAKHIR</th>
+                        <th class="py-space-md px-space-lg min-w-[280px]">DESKRIPSI / KEUNGGULAN MENU</th>
+                        <th class="py-space-md px-space-md text-center min-w-[190px]">AKSI</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-surface-container-low" id="tableBody">
                     {% for shop in shops %}
-                    <tr class="hover:bg-orange-50/30 transition-colors group">
-                        <td class="py-4 px-5">
-                            <span class="font-extrabold text-sm text-slate-900 block group-hover:text-crispy-600 transition-colors">{{ shop.nama }}</span>
-                            <span class="text-[10px] text-slate-400 font-mono">ID: {{ shop.id|truncatechars:12 }}</span>
+                    <tr class="hover:bg-surface-container-lowest/80 transition-colors group {% if shop.kat_code == 'kurang' %}bg-red-50/20{% endif %}"
+                        data-category="{{ shop.kat_code }}"
+                        data-harga="{{ shop.harga }}"
+                        data-jarak="{{ shop.jarak }}"
+                        data-kebersihan="{{ shop.kebersihan }}"
+                        data-skor="{{ shop.skor }}"
+                        data-nama="{{ shop.nama }}">
+                        <!-- NO -->
+                        <td class="py-space-md px-space-md text-center font-code-num text-code-num text-outline">
+                            {{ forloop.counter|stringformat:"02d" }}
                         </td>
-                        <td class="py-4 px-5">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-50 text-crispy-700 border border-orange-100 font-mono">
-                                Rp{{ shop.harga|floatformat:0 }}
-                            </span>
-                        </td>
-                        <td class="py-4 px-5">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100 font-mono">
-                                ⭐ {{ shop.kebersihan }} / 10
-                            </span>
-                        </td>
-                        <td class="py-4 px-5">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100 font-mono">
-                                📍 {{ shop.jarak }} km
-                            </span>
-                        </td>
-                        <td class="py-4 px-5 max-w-xs text-slate-600 line-clamp-2">
-                            {{ shop.deskripsi|default:"-" }}
-                        </td>
-                        <td class="py-4 px-5 text-right space-x-2">
-                            <!-- Direct to Fuzzy Lab -->
-                            <a href="{% url 'fuzzy_lab' %}?harga={{ shop.harga }}&kebersihan={{ shop.kebersihan }}&jarak={{ shop.jarak }}&nama={{ shop.nama|urlencode }}" 
-                               class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-bold bg-crispy-50 text-crispy-700 hover:bg-crispy-100 border border-crispy-200 transition-all" 
-                               title="Uji Langsung di Fuzzy Lab">
-                                <i class="fa-solid fa-calculator mr-1"></i> Lab
-                            </a>
 
-                            <!-- Edit Button -->
-                            <button type="button" 
-                                    class="btn-edit-shop inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
-                                    data-id="{{ shop.id }}"
-                                    data-nama="{{ shop.nama }}"
-                                    data-harga="{{ shop.harga }}"
-                                    data-kebersihan="{{ shop.kebersihan }}"
-                                    data-jarak="{{ shop.jarak }}"
-                                    data-deskripsi="{{ shop.deskripsi }}"
-                                    title="Edit Data Kedai">
-                                <i class="fa-solid fa-pen-to-square"></i>
-                            </button>
+                        <!-- NAMA KEDAI -->
+                        <td class="py-space-md px-space-lg">
+                            <div class="flex items-center gap-space-sm">
+                                <div class="w-9 h-9 rounded-xl {% if shop.kat_code == 'sangat' %}bg-primary-fixed text-primary{% elif shop.kat_code == 'cukup' %}bg-secondary-fixed text-secondary{% else %}bg-error-container text-error{% endif %} flex items-center justify-center font-title-md text-title-md font-bold shrink-0">
+                                    {{ shop.initials }}
+                                </div>
+                                <div>
+                                    <span class="block font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors font-semibold">{{ shop.nama }}</span>
+                                    <span class="font-label-sm text-label-sm text-outline">ID: {{ shop.display_id }}</span>
+                                </div>
+                            </div>
+                        </td>
 
-                            <!-- Delete Button -->
-                            <button type="button" 
-                                    class="btn-delete-shop inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-colors"
-                                    data-id="{{ shop.id }}"
-                                    data-nama="{{ shop.nama }}"
-                                    title="Hapus Kedai">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </button>
+                        <!-- KISARAN HARGA -->
+                        <td class="py-space-md px-space-md font-code-num text-code-num text-on-surface font-semibold">
+                            Rp {{ shop.harga|floatformat:0 }}
+                        </td>
+
+                        <!-- KEBERSIHAN -->
+                        <td class="py-space-md px-space-md">
+                            <div class="flex items-center gap-space-xs">
+                                <span class="font-code-num text-code-num {% if shop.kat_code == 'kurang' %}text-error font-bold{% else %}text-on-surface font-semibold{% endif %}">{{ shop.kebersihan }}</span>
+                                <span class="font-body-sm text-body-sm text-outline">/ 10</span>
+                                <div class="w-12 h-1.5 bg-surface-container rounded-full overflow-hidden ml-1">
+                                    <div class="h-full {% if shop.kat_code == 'sangat' %}bg-secondary-container{% elif shop.kat_code == 'cukup' %}bg-secondary-container{% else %}bg-error{% endif %}" style="width: {{ shop.kebersihan_pct }}%;"></div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- JARAK TEMPUH -->
+                        <td class="py-space-md px-space-md font-code-num text-code-num text-on-surface font-semibold">
+                            {{ shop.jarak }} km
+                        </td>
+
+                        <!-- STATUS REKOMENDASI TERAKHIR -->
+                        <td class="py-space-md px-space-md">
+                            {% if shop.kat_code == 'sangat' %}
+                            <span class="inline-flex items-center gap-1 px-space-sm py-1 rounded-full bg-emerald-50 text-emerald-800 font-label-sm text-label-sm font-semibold border border-emerald-100">
+                                <span class="material-symbols-outlined text-[14px]">stars</span>
+                                <span>⭐ {{ shop.skor }} Sangat Rekomendasi</span>
+                            </span>
+                            {% elif shop.kat_code == 'cukup' %}
+                            <span class="inline-flex items-center gap-1 px-space-sm py-1 rounded-full bg-amber-50 text-amber-800 font-label-sm text-label-sm font-semibold border border-amber-100">
+                                <span class="material-symbols-outlined text-[14px]">thumb_up</span>
+                                <span>👍 {{ shop.skor }} Cukup Direkomendasikan</span>
+                            </span>
+                            {% else %}
+                            <div class="flex flex-col gap-0.5">
+                                <span class="inline-flex items-center gap-1 px-space-sm py-1 rounded-full bg-red-100 text-error font-label-sm text-label-sm font-semibold w-max">
+                                    <span class="material-symbols-outlined text-[14px]">warning</span>
+                                    <span>⚠️ {{ shop.skor }} Kurang Layak</span>
+                                </span>
+                                <span class="font-label-sm text-[11px] text-outline italic">Disaring otomatis dari etalase</span>
+                            </div>
+                            {% endif %}
+                        </td>
+
+                        <!-- DESKRIPSI -->
+                        <td class="py-space-md px-space-lg font-body-sm text-body-sm text-on-surface-variant max-w-xs">
+                            {{ shop.deskripsi|default:"Ayam renyah dan higienis bersertifikasi." }}
+                        </td>
+
+                        <!-- AKSI MANAJEMEN -->
+                        <td class="py-space-md px-space-md text-center">
+                            <div class="inline-flex items-center justify-center gap-1.5 p-1 bg-surface-container-low rounded-xl border border-outline-variant/30">
+                                <!-- Tombol Uji Fuzzy (Direct Link ke Fuzzy Lab dengan Query Params) -->
+                                <a href="{% url 'fuzzy_lab' %}?harga={{ shop.harga|floatformat:0 }}&kebersihan={{ shop.kebersihan }}&jarak={{ shop.jarak }}&nama={{ shop.nama|urlencode }}" 
+                                   class="w-8 h-8 rounded-lg bg-surface-container-lowest hover:bg-primary hover:text-on-primary text-primary flex items-center justify-center transition-all shadow-xs" 
+                                   title="🧪 Uji di Fuzzy Lab (Inferensi Tsukamoto)">
+                                    <span class="material-symbols-outlined text-[18px]">science</span>
+                                </a>
+
+                                <!-- Tombol Edit Data -->
+                                <button type="button" 
+                                        onclick="openEditModal('{{ shop.id }}', '{{ shop.nama|escapejs }}', '{{ shop.harga|floatformat:0 }}', '{{ shop.kebersihan }}', '{{ shop.jarak }}', '{{ shop.deskripsi|default:""|escapejs }}', '{{ shop.alamat|default:""|escapejs }}', '{{ shop.lat|default:"" }}', '{{ shop.lng|default:"" }}');" 
+                                        class="w-8 h-8 rounded-lg bg-surface-container-lowest hover:bg-secondary-container hover:text-on-secondary-container text-on-surface-variant flex items-center justify-center transition-all shadow-xs" 
+                                        title="✏️ Edit Data Kedai">
+                                    <span class="material-symbols-outlined text-[18px]">edit</span>
+                                </button>
+
+                                <!-- Tombol Hapus Data -->
+                                <button type="button" 
+                                        onclick="openDeleteModal('{{ shop.id }}', '{{ shop.nama|escapejs }}');" 
+                                        class="w-8 h-8 rounded-lg bg-surface-container-lowest hover:bg-error hover:text-on-error text-error flex items-center justify-center transition-all shadow-xs" 
+                                        title="🗑️ Hapus Kedai">
+                                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                                </button>
+                            </div>
                         </td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="6" class="py-12 text-center text-slate-400">
-                            <i class="fa-solid fa-box-open text-3xl mb-2 block text-slate-300"></i>
-                            Belum ada data kedai yang terdaftar di database.
+                        <td colspan="8" class="py-12 text-center text-outline">
+                            <span class="material-symbols-outlined text-4xl mb-2 block text-outline/50">storefront</span>
+                            Tidak ada data kedai yang cocok dengan filter atau pencarian.
                         </td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
+
+        <!-- Baris Keterangan / Legenda Aksi -->
+        <div class="px-space-lg py-2.5 bg-surface-container-low/70 border-t border-surface-container flex flex-wrap items-center justify-between gap-2 text-on-surface-variant">
+            <span class="font-body-sm text-[12px] italic text-outline">
+                *Keterangan Aksi: <strong class="text-primary font-medium">🧪 Uji di Fuzzy Lab</strong> | <strong class="text-on-surface font-medium">✏️ Edit Data</strong> | <strong class="text-error font-medium">🗑️ Hapus Kedai</strong>
+            </span>
+            <span class="font-label-sm text-[11px] text-outline flex items-center gap-1">
+                <span class="material-symbols-outlined text-[14px] text-primary">touch_app</span> Klik ikon aksi untuk mengeksekusi data
+            </span>
+        </div>
+
+        <!-- Table Footer / Pagination -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-space-md p-space-md bg-surface-container-low border-t border-surface-container">
+            <span class="font-body-sm text-body-sm text-outline" id="paginationInfo">
+                Menampilkan <strong class="text-on-surface">{{ shops|length }}</strong> dari <strong class="text-on-surface">{{ all_shops_count }}</strong> kedai terdaftar
+            </span>
+            <div class="flex items-center gap-1">
+                <button type="button" class="px-space-md py-1.5 rounded-lg bg-surface-container-lowest text-outline hover:text-on-surface font-label-md text-label-md transition-colors disabled:opacity-50" disabled>
+                    &lt; Sebelumnya
+                </button>
+                <button type="button" class="w-8 h-8 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center font-semibold">
+                    1
+                </button>
+                <button type="button" class="w-8 h-8 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center transition-colors font-semibold">
+                    2
+                </button>
+                <button type="button" class="px-space-md py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-colors font-semibold">
+                    Selanjutnya &gt;
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. INTEGRATION CALLOUT BANNER -->
+    <div class="bg-gradient-to-r from-surface-container-low via-surface-container to-surface-container-low p-space-lg rounded-2xl shadow-sm border border-surface-container-high/60 flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+        <div class="flex items-start gap-space-md">
+            <div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+                <span class="material-symbols-outlined text-[24px]">hub</span>
+            </div>
+            <div>
+                <h2 class="font-title-md text-title-md text-on-surface flex items-center gap-space-xs font-bold">
+                    <span>Sinkronisasi Otomatis Firestore &amp; Parameter URL Fuzzy Lab</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-label-sm text-[11px] font-semibold">Active Bridge</span>
+                </h2>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1 leading-relaxed">
+                    Menekan tombol <strong class="text-primary font-semibold">[🧪 Uji di Fuzzy Lab]</strong> akan langsung mengalihkan ke rute
+                    <code class="px-1.5 py-0.5 rounded bg-surface-container-lowest text-primary font-code-num text-[12px] font-bold">/fuzzy-lab/?harga=14000&amp;kebersihan=9.0&amp;jarak=1.2&amp;nama=Crispy+Jaya+Rasa</code>,
+                    mengisi nilai derajat keanggotaan dan slider secara presisi tanpa input ulang manual.
+                </p>
+            </div>
+        </div>
+        <a href="{% url 'fuzzy_lab' %}" class="inline-flex items-center gap-space-xs px-space-md py-2.5 rounded-xl bg-surface-container-lowest hover:bg-surface-bright text-primary font-label-md text-label-md shadow-sm whitespace-nowrap transition-all font-semibold active:scale-95">
+            <span class="material-symbols-outlined text-[18px]">open_in_new</span>
+            <span>Kunjungi Fuzzy Lab</span>
+        </a>
     </div>
 
 </div>
 
-<!-- MODAL FORM TAMBAH KEDAI -->
-<div id="modal-add-shop" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden p-4">
-    <div class="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 sm:p-8 card-subtle-shadow space-y-6 animate-scale-in">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-            <h3 class="text-lg font-extrabold text-slate-900 flex items-center">
-                <i class="fa-solid fa-plus-circle text-crispy-600 mr-2"></i> Tambah Kedai Ayam Crispy
-            </h3>
-            <button type="button" class="close-modal text-slate-400 hover:text-slate-600 text-lg">
-                <i class="fa-solid fa-xmark"></i>
+<!-- ============================================================== -->
+<!-- MODAL 1: FORM TAMBAH KEDAI DENGAN PETA INTERAKTIF LENGKAP -->
+<!-- ============================================================== -->
+<div id="modalAddKedai" class="fixed inset-0 z-50 flex items-center justify-center bg-inverse-surface/50 backdrop-blur-sm p-4 hidden animate-in fade-in duration-200" role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-2xl bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/30 overflow-hidden flex flex-col max-h-[92vh]">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between px-space-lg py-3.5 bg-surface-container-low border-b border-surface-container shrink-0">
+            <div class="flex items-center gap-space-sm">
+                <div class="w-9 h-9 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0 font-bold">
+                    <span class="material-symbols-outlined text-[22px]">add_business</span>
+                </div>
+                <div>
+                    <h3 class="font-headline-sm text-title-md text-on-surface font-bold">Form Data Kedai: Tambah Baru</h3>
+                    <p class="font-label-sm text-[12px] text-outline">Simpan langsung ke koleksi Firebase Firestore &amp; Peta Interaktif</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeAddModal();" class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container transition-colors">
+                <span class="material-symbols-outlined text-[20px]">close</span>
             </button>
         </div>
 
-        <form method="POST" action="{% url 'kedai_create' %}" class="space-y-4">
+        <!-- Modal Body Form -->
+        <form method="POST" action="{% url 'kedai_create' %}" id="addKedaiForm" class="p-space-lg flex flex-col gap-space-md overflow-y-auto">
             {% csrf_token %}
+            <input type="hidden" name="lat" id="addLat" value="-7.7650">
+            <input type="hidden" name="lng" id="addLng" value="110.3800">
+
+            <!-- Field 1: Nama Kedai -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Kedai</label>
-                <input type="text" name="nama" required placeholder="Contoh: Crispy Renyah Sambal Bawang"
-                       class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
+                <label for="addNama" class="block font-label-md text-label-md text-on-surface mb-1 font-semibold">
+                    Nama Kedai <span class="text-error">*</span>
+                </label>
+                <input type="text" id="addNama" name="nama" required placeholder="Contoh: Kedai Crispy Renyah Sambal Bawang"
+                       class="w-full bg-surface-container-low border border-transparent focus:border-primary px-space-md py-2.5 rounded-xl text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-outline/70">
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- Field 2 & 3: Harga & Kebersihan -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Harga (Rp)</label>
-                    <input type="number" name="harga" min="8000" max="30000" step="500" value="15000" required
-                           class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
-                    <span class="text-[10px] text-slate-400">8.000 - 30.000</span>
+                    <label for="addHarga" class="block font-label-md text-label-md text-on-surface mb-1 font-semibold">
+                        Kisaran Harga <span class="text-error">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 font-label-md text-label-md text-outline font-semibold">Rp</span>
+                        <input type="number" id="addHarga" name="harga" min="5000" max="50000" step="500" value="15000" required
+                               class="w-full bg-surface-container-low border border-transparent focus:border-primary pl-10 pr-space-md py-2.5 rounded-xl text-on-surface font-code-num text-code-num focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-semibold">
+                    </div>
+                    <span class="font-label-sm text-[11px] text-outline mt-1 block font-medium">(Rentang acuan SPK: Rp8.000 - Rp30.000)</span>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kebersihan (0-10)</label>
-                    <input type="number" name="kebersihan" min="0" max="10" step="0.1" value="8.0" required
-                           class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
-                    <span class="text-[10px] text-slate-400">Skor 0 - 10</span>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jarak (km)</label>
-                    <input type="number" name="jarak" min="0" max="10" step="0.1" value="2.0" required
-                           class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
-                    <span class="text-[10px] text-slate-400">Rentang 0 - 10 km</span>
+                    <label for="addKebersihan" class="block font-label-md text-label-md text-on-surface mb-1 font-semibold">
+                        Kebersihan (Skala 0-10) <span class="text-error">*</span>
+                    </label>
+                    <div class="relative">
+                        <input type="number" id="addKebersihan" name="kebersihan" min="0" max="10" step="0.1" value="8.5" required
+                               class="w-full bg-surface-container-low border border-transparent focus:border-primary px-space-md py-2.5 rounded-xl text-on-surface font-code-num text-code-num focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-semibold">
+                        <span class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm text-outline font-semibold">/ 10</span>
+                    </div>
+                    <span class="font-label-sm text-[11px] text-outline mt-1 block font-medium">(Skala higienitas vendor: 0.0 - 10.0)</span>
                 </div>
             </div>
 
+            <!-- Field 4: INTERACTIVE MAP & REALTIME DISTANCE CALCULATOR -->
+            <div class="rounded-2xl border border-surface-container bg-surface-container-low/60 p-space-md flex flex-col gap-space-sm shadow-xs">
+                <!-- Baris Judul & Status Badge -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <label class="font-label-md text-label-md text-on-surface flex items-center gap-1.5 font-bold">
+                            <span class="material-symbols-outlined text-[18px] text-primary">explore</span>
+                            <span>Pilih Titik Lokasi Kedai (Interactive Maps &amp; Geocoding)</span>
+                        </label>
+                        <span class="font-label-sm text-[11px] text-outline block">
+                            Jarak diukur dari <strong>Lokasi Saya</strong> ke <strong>Kedai yang Ingin Dituju</strong>. Cari alamat atau geser pin kedai.
+                        </span>
+                    </div>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-label-sm text-[11px] font-semibold">
+                        <span class="material-symbols-outlined text-[13px]">route</span> Auto-Calculate Realtime
+                    </span>
+                </div>
+
+                <!-- Baris Pencarian Alamat Kedai, GPS User, & Tombol Perbesar Peta -->
+                <div class="flex items-center gap-space-xs flex-wrap sm:flex-nowrap relative">
+                    <!-- Search Input Alamat Kedai dengan Live Autocomplete (Geoapify) -->
+                    <div class="relative flex-1 min-w-[200px]">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+                        <input type="text" id="addMapSearch" placeholder="Cari nama kedai / jalan (cth: Rocket Chicken, Olive, Ayam Geprek)..."
+                               autocomplete="off"
+                               oninput="handleGeoapifyInput('add');"
+                               onkeydown="if(event.key === 'Enter'){ event.preventDefault(); searchKedaiAddress('add'); }"
+                               class="w-full bg-surface-container-lowest border border-outline-variant/30 rounded-xl pl-9 pr-space-md py-1.5 text-body-sm text-on-surface placeholder:text-outline/70 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all">
+                        <!-- Dropdown Hasil Rekomendasi Geoapify -->
+                        <div id="addAutocompleteDropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-surface-container-lowest border border-outline-variant/30 rounded-xl shadow-xl z-[1000] max-h-64 overflow-y-auto divide-y divide-outline-variant/10"></div>
+                    </div>
+                    <!-- Tombol Cari Kedai -->
+                    <button type="button" onclick="searchKedaiAddress('add');" class="px-space-md py-1.5 rounded-xl bg-primary text-on-primary text-label-sm font-semibold transition-all shadow-xs hover:bg-primary-container shrink-0">
+                        Cari Kedai
+                    </button>
+                    <!-- Tombol Set Lokasi Saya (GPS) -->
+                    <button type="button" onclick="updateUserLocationGPS('add');" class="inline-flex items-center gap-1 px-space-sm py-1.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-blue-700 text-label-sm border border-outline-variant/30 font-semibold transition-colors shrink-0" title="Sinkronkan posisi titik asal dengan GPS Anda saat ini">
+                        <span class="material-symbols-outlined text-[16px] text-blue-600">my_location</span>
+                        <span>Lokasi Saya (GPS)</span>
+                    </button>
+                    <!-- Tombol Perbesar Peta (Expand/Fullscreen) -->
+                    <button type="button" id="btnAddExpandMap" onclick="toggleExpandMap('add');" class="inline-flex items-center gap-1 px-space-sm py-1.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant text-label-sm border border-outline-variant/30 font-semibold transition-colors shrink-0" title="Perbesar atau perkecil tampilan peta">
+                        <span class="material-symbols-outlined text-[16px]" id="btnAddExpandIcon">fullscreen</span>
+                        <span id="btnAddExpandText">Perbesar</span>
+                    </button>
+                </div>
+
+                <!-- Indikator Rute: "Dari (Lokasi Saya) ke (Kedai yang Dituju)" -->
+                <div class="bg-surface-container-lowest/80 rounded-xl p-2.5 border border-outline-variant/20 flex flex-col sm:flex-row sm:items-center justify-between text-[11px] gap-2 shadow-xs">
+                    <div class="flex items-center gap-2 text-on-surface-variant">
+                        <div class="w-3 h-3 rounded-full bg-blue-600 ring-2 ring-blue-200 shrink-0"></div>
+                        <span class="text-outline font-semibold">Dari:</span>
+                        <strong class="text-on-surface font-semibold" id="addUserLocationText">Lokasi Saya (Mendeteksi GPS...)</strong>
+                    </div>
+                    <div class="flex items-center gap-2 text-on-surface-variant">
+                        <div class="w-3 h-3 rounded-full bg-primary ring-2 ring-primary-fixed shrink-0"></div>
+                        <span class="text-outline font-semibold">Ke:</span>
+                        <strong class="text-primary truncate max-w-[240px] font-bold" id="addDestinationText">Titik Kedai Terpilih</strong>
+                    </div>
+                </div>
+
+                <!-- Kontainer Canvas Leaflet Map (Menggunakan CartoDB Tile Bebas Blokir) -->
+                <div class="relative w-full rounded-xl overflow-hidden border border-outline-variant/30 shadow-xs map-normal" id="addMap"></div>
+
+                <!-- Petunjuk & Koordinat Kedai -->
+                <div class="flex items-center justify-between text-[11px] text-outline px-1">
+                    <span id="addCoordText" class="font-code-num font-medium">📍 Posisi Kedai: Lat -7.7650, Lng 110.3800</span>
+                    <span class="italic text-[10px] text-primary font-medium">💡 Klik peta atau geser pin merah untuk menentukan titik kedai</span>
+                </div>
+                <input type="hidden" name="alamat" id="addAlamat" value="Area Sleman / Yogyakarta">
+
+                <!-- Kalkulasi Jarak & Error Handling Realtime (> 10 km) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm items-center pt-1 border-t border-surface-container mt-1">
+                    <div>
+                        <label for="addJarak" class="block font-label-md text-label-md text-on-surface mb-1 font-semibold">
+                            Jarak Tempuh (km) <span class="text-error">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="addJarak" name="jarak" min="0" max="25" step="0.1" value="1.2" required
+                                   oninput="handleManualDistanceInput('add');"
+                                   class="w-full bg-surface-container-lowest border border-primary/40 focus:border-primary px-space-md py-2 rounded-xl text-on-surface font-code-num text-code-num focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-bold">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm text-outline font-bold">km</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col justify-end text-left pt-0 sm:pt-4">
+                        <!-- Indikator Validasi Normal (< 10 km) -->
+                        <div id="addDistanceSuccessBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[12px] font-semibold">
+                            <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+                            <span id="addDistanceSuccessText">Terhitung Otomatis: 1.2 km dari lokasi Anda</span>
+                        </div>
+                        <!-- Indikator Error Handling (> 10 km) -->
+                        <div id="addDistanceErrorBadge" class="hidden flex-col gap-1 p-2 rounded-xl bg-red-50 border border-red-300 text-error text-[11px] font-semibold animate-pulse">
+                            <div class="flex items-center gap-1.5 text-error">
+                                <span class="material-symbols-outlined text-[16px]">warning</span>
+                                <span id="addDistanceErrorText">⚠️ Jarak ke kedai melebihi batas maksimal 10.0 km!</span>
+                            </div>
+                            <span class="text-[10px] text-red-600 font-normal">Sistem DSS Fuzzy hanya menerima kedai dalam radius maksimal 10 km dari lokasi Anda. Mohon tentukan kedai yang lebih dekat.</span>
+                        </div>
+                        <span class="font-label-sm text-[11px] text-outline mt-0.5 pl-0.5 font-medium">Radius maksimal rekomendasi: 0.0 - 10.0 km</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Field 5: Deskripsi / Keunggulan Menu -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Deskripsi / Keunggulan Menu</label>
-                <textarea name="deskripsi" rows="3" placeholder="Saus keju lumer, minyak selalu bersih, tempat duduk nyaman..."
-                          class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500"></textarea>
+                <label for="addDeskripsi" class="block font-label-md text-label-md text-on-surface mb-1 font-semibold">
+                    Catatan / Keunggulan Menu
+                </label>
+                <textarea id="addDeskripsi" name="deskripsi" rows="2" placeholder="Karakteristik kerenyahan, keunggulan bumbu rempah, pilihan sambal..."
+                          class="w-full bg-surface-container-low border border-transparent focus:border-primary px-space-md py-2 rounded-xl text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-none placeholder:text-outline/70">Ayam renyah golden crispy, sambal bawang mantap, minyak selalu baru.</textarea>
             </div>
 
-            <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
-                <button type="button" class="close-modal px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+            <!-- Modal Footer Actions -->
+            <div class="flex items-center justify-end gap-space-sm pt-space-md border-t border-surface-container-low shrink-0">
+                <button type="button" onclick="closeAddModal();" class="px-space-lg py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md transition-colors font-semibold">
                     Batal
                 </button>
-                <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-crispy-600 hover:bg-crispy-700 shadow-md">
-                    Simpan ke Firebase
+                <button type="submit" id="btnAddSubmit" class="inline-flex items-center gap-space-xs px-space-lg py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-md text-title-md shadow-md transition-all font-bold active:scale-95">
+                    <span class="material-symbols-outlined text-[18px]">save</span>
+                    <span>💾 Simpan ke Firestore</span>
                 </button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- MODAL FORM EDIT KEDAI -->
-<div id="modal-edit-shop" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden p-4">
-    <div class="bg-white rounded-3xl border border-slate-200 max-w-lg w-full p-6 sm:p-8 card-subtle-shadow space-y-6">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-            <h3 class="text-lg font-extrabold text-slate-900 flex items-center">
-                <i class="fa-solid fa-pen-to-square text-crispy-600 mr-2"></i> Edit Data Kedai
-            </h3>
-            <button type="button" class="close-modal text-slate-400 hover:text-slate-600 text-lg">
-                <i class="fa-solid fa-xmark"></i>
+<!-- ============================================================== -->
+<!-- MODAL 2: FORM EDIT KEDAI DENGAN PETA INTERAKTIF -->
+<!-- ============================================================== -->
+<div id="modalEditKedai" class="fixed inset-0 z-50 flex items-center justify-center bg-inverse-surface/50 backdrop-blur-sm p-4 hidden animate-in fade-in duration-200" role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-2xl bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/30 overflow-hidden flex flex-col max-h-[92vh]">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between px-space-lg py-3.5 bg-surface-container-low border-b border-surface-container shrink-0">
+            <div class="flex items-center gap-space-sm">
+                <div class="w-9 h-9 rounded-xl bg-secondary-fixed text-secondary flex items-center justify-center shrink-0 font-bold">
+                    <span class="material-symbols-outlined text-[22px]">edit</span>
+                </div>
+                <div>
+                    <h3 class="font-headline-sm text-title-md text-on-surface font-bold" id="editModalTitle">Form Data Kedai: Edit Data</h3>
+                    <p class="font-label-sm text-[12px] text-outline">Perbarui data kedai &amp; posisi peta di Firestore</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeEditModal();" class="w-8 h-8 rounded-lg flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container transition-colors">
+                <span class="material-symbols-outlined text-[20px]">close</span>
             </button>
         </div>
 
-        <form id="form-edit-shop" method="POST" action="" class="space-y-4">
+        <!-- Modal Body Form -->
+        <form method="POST" action="" id="editKedaiForm" class="p-space-lg flex flex-col gap-space-md overflow-y-auto">
             {% csrf_token %}
+            <input type="hidden" name="lat" id="editLat" value="-7.7650">
+            <input type="hidden" name="lng" id="editLng" value="110.3800">
+
+            <!-- Field 1: Nama Kedai -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Kedai</label>
-                <input type="text" id="edit-nama" name="nama" required 
-                       class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
+                <label for="editNama" class="block font-label-md text-label-md text-on-surface mb-1 font-semibold">
+                    Nama Kedai <span class="text-error">*</span>
+                </label>
+                <input type="text" id="editNama" name="nama" required
+                       class="w-full bg-surface-container-low border border-transparent focus:border-primary px-space-md py-2.5 rounded-xl text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all">
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- Field 2 & 3: Harga & Kebersihan -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Harga (Rp)</label>
-                    <input type="number" id="edit-harga" name="harga" min="8000" max="30000" step="500" required
-                           class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
+                    <label for="editHarga" class="block font-label-md text-label-md text-on-surface mb-1 font-semibold">
+                        Kisaran Harga <span class="text-error">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 font-label-md text-label-md text-outline font-semibold">Rp</span>
+                        <input type="number" id="editHarga" name="harga" min="5000" max="50000" step="500" required
+                               class="w-full bg-surface-container-low border border-transparent focus:border-primary pl-10 pr-space-md py-2.5 rounded-xl text-on-surface font-code-num text-code-num focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-semibold">
+                    </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kebersihan</label>
-                    <input type="number" id="edit-kebersihan" name="kebersihan" min="0" max="10" step="0.1" required
-                           class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jarak (km)</label>
-                    <input type="number" id="edit-jarak" name="jarak" min="0" max="10" step="0.1" required
-                           class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500">
+                    <label for="editKebersihan" class="block font-label-md text-label-md text-on-surface mb-1 font-semibold">
+                        Kebersihan (Skala 0-10) <span class="text-error">*</span>
+                    </label>
+                    <div class="relative">
+                        <input type="number" id="editKebersihan" name="kebersihan" min="0" max="10" step="0.1" required
+                               class="w-full bg-surface-container-low border border-transparent focus:border-primary px-space-md py-2.5 rounded-xl text-on-surface font-code-num text-code-num focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-semibold">
+                        <span class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm text-outline font-semibold">/ 10</span>
+                    </div>
                 </div>
             </div>
 
+            <!-- Field 4: INTERACTIVE MAP & DISTANCE CALCULATOR EDIT -->
+            <div class="rounded-2xl border border-surface-container bg-surface-container-low/60 p-space-md flex flex-col gap-space-sm shadow-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <label class="font-label-md text-label-md text-on-surface flex items-center gap-1.5 font-bold">
+                            <span class="material-symbols-outlined text-[18px] text-primary">explore</span>
+                            <span>Titik Lokasi Kedai pada Peta</span>
+                        </label>
+                        <span class="font-label-sm text-[11px] text-outline block">
+                            Jarak diukur dari <strong>Lokasi Saya</strong> ke <strong>Kedai yang Dituju</strong>.
+                        </span>
+                    </div>
+                    <button type="button" id="btnEditExpandMap" onclick="toggleExpandMap('edit');" class="inline-flex items-center gap-1 px-space-sm py-1.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant text-label-sm border border-outline-variant/30 font-semibold transition-colors shrink-0">
+                        <span class="material-symbols-outlined text-[16px]" id="btnEditExpandIcon">fullscreen</span>
+                        <span id="btnEditExpandText">Perbesar</span>
+                    </button>
+                </div>
+
+                <!-- Baris Pencarian Alamat & GPS dengan Live Autocomplete (Geoapify) -->
+                <div class="flex items-center gap-space-xs flex-wrap sm:flex-nowrap relative">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+                        <input type="text" id="editMapSearch" placeholder="Cari nama kedai / jalan (cth: Rocket Chicken, Olive, Ayam Geprek)..."
+                               autocomplete="off"
+                               oninput="handleGeoapifyInput('edit');"
+                               onkeydown="if(event.key === 'Enter'){ event.preventDefault(); searchKedaiAddress('edit'); }"
+                               class="w-full bg-surface-container-lowest border border-outline-variant/30 rounded-xl pl-9 pr-space-md py-1.5 text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all">
+                        <!-- Dropdown Hasil Rekomendasi Geoapify -->
+                        <div id="editAutocompleteDropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-surface-container-lowest border border-outline-variant/30 rounded-xl shadow-xl z-[1000] max-h-64 overflow-y-auto divide-y divide-outline-variant/10"></div>
+                    </div>
+                    <button type="button" onclick="searchKedaiAddress('edit');" class="px-space-md py-1.5 rounded-xl bg-primary text-on-primary text-label-sm font-semibold transition-all shadow-xs hover:bg-primary-container shrink-0">
+                        Cari Kedai
+                    </button>
+                    <button type="button" onclick="updateUserLocationGPS('edit');" class="inline-flex items-center gap-1 px-space-sm py-1.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-blue-700 text-label-sm border border-outline-variant/30 font-semibold transition-colors shrink-0">
+                        <span class="material-symbols-outlined text-[16px] text-blue-600">my_location</span>
+                        <span>Lokasi Saya (GPS)</span>
+                    </button>
+                </div>
+
+                <!-- Indikator Rute Edit: "Dari (Lokasi Saya) ke (Kedai yang Dituju)" -->
+                <div class="bg-surface-container-lowest/80 rounded-xl p-2.5 border border-outline-variant/20 flex flex-col sm:flex-row sm:items-center justify-between text-[11px] gap-2 shadow-xs">
+                    <div class="flex items-center gap-2 text-on-surface-variant">
+                        <div class="w-3 h-3 rounded-full bg-blue-600 ring-2 ring-blue-200 shrink-0"></div>
+                        <span class="text-outline font-semibold">Dari:</span>
+                        <strong class="text-on-surface font-semibold" id="editUserLocationText">Lokasi Saya</strong>
+                    </div>
+                    <div class="flex items-center gap-2 text-on-surface-variant">
+                        <div class="w-3 h-3 rounded-full bg-primary ring-2 ring-primary-fixed shrink-0"></div>
+                        <span class="text-outline font-semibold">Ke:</span>
+                        <strong class="text-primary truncate max-w-[240px] font-bold" id="editDestinationText">Titik Kedai</strong>
+                    </div>
+                </div>
+
+                <!-- Kontainer Canvas Leaflet Map Edit (CartoDB Tile) -->
+                <div class="relative w-full rounded-xl overflow-hidden border border-outline-variant/30 shadow-xs map-normal" id="editMap"></div>
+                
+                <!-- Petunjuk & Koordinat Kedai -->
+                <div class="flex items-center justify-between text-[11px] text-outline px-1">
+                    <span id="editCoordText" class="font-code-num font-medium">📍 Posisi Kedai</span>
+                    <span class="italic text-[10px] text-primary font-medium">💡 Klik peta atau geser pin merah kedai</span>
+                </div>
+                <input type="hidden" name="alamat" id="editAlamat" value="">
+
+                <!-- Kalkulasi Jarak & Error Handling Realtime (> 10 km) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm items-center pt-1 border-t border-surface-container mt-1">
+                    <div>
+                        <label for="editJarak" class="block font-label-md text-label-md text-on-surface mb-1 font-semibold">
+                            Jarak Tempuh (km) <span class="text-error">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="editJarak" name="jarak" min="0" max="25" step="0.1" required
+                                   oninput="handleManualDistanceInput('edit');"
+                                   class="w-full bg-surface-container-lowest border border-primary/40 focus:border-primary px-space-md py-2 rounded-xl text-on-surface font-code-num text-code-num focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-bold">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm text-outline font-bold">km</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col justify-end text-left pt-0 sm:pt-4">
+                        <div id="editDistanceSuccessBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[12px] font-semibold">
+                            <span class="material-symbols-outlined text-[16px] text-emerald-600">check_circle</span>
+                            <span id="editDistanceSuccessText">Jarak dalam radius valid SPK</span>
+                        </div>
+                        <div id="editDistanceErrorBadge" class="hidden flex-col gap-1 p-2 rounded-xl bg-red-50 border border-red-300 text-error text-[11px] font-semibold animate-pulse">
+                            <span id="editDistanceErrorText">⚠️ Jarak melebihi batas maksimal 10.0 km!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Field 5: Deskripsi / Catatan -->
             <div>
-                <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Deskripsi / Catatan</label>
-                <textarea id="edit-deskripsi" name="deskripsi" rows="3"
-                          class="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-crispy-500"></textarea>
+                <label for="editDeskripsi" class="block font-label-md text-label-md text-on-surface mb-1 font-semibold">
+                    Catatan / Keunggulan Menu
+                </label>
+                <textarea id="editDeskripsi" name="deskripsi" rows="2"
+                          class="w-full bg-surface-container-low border border-transparent focus:border-primary px-space-md py-2 rounded-xl text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-none"></textarea>
             </div>
 
-            <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
-                <button type="button" class="close-modal px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+            <!-- Modal Footer Actions -->
+            <div class="flex items-center justify-end gap-space-sm pt-space-md border-t border-surface-container-low shrink-0">
+                <button type="button" onclick="closeEditModal();" class="px-space-lg py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md transition-colors font-semibold">
                     Batal
                 </button>
-                <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-crispy-600 hover:bg-crispy-700 shadow-md">
-                    Perbarui Perubahan
+                <button type="submit" id="btnEditSubmit" class="inline-flex items-center gap-space-xs px-space-lg py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-md text-title-md shadow-md transition-all font-bold active:scale-95">
+                    <span class="material-symbols-outlined text-[18px]">save</span>
+                    <span>💾 Perbarui Perubahan</span>
                 </button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- MODAL KONFIRMASI HAPUS -->
-<div id="modal-delete-shop" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden p-4">
-    <div class="bg-white rounded-3xl border border-slate-200 max-w-sm w-full p-6 text-center card-subtle-shadow space-y-4">
-        <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-xl mx-auto">
-            <i class="fa-solid fa-triangle-exclamation"></i>
+<!-- ============================================================== -->
+<!-- MODAL 3: KONFIRMASI HAPUS KEDAI -->
+<!-- ============================================================== -->
+<div id="modalDeleteKedai" class="fixed inset-0 z-50 flex items-center justify-center bg-inverse-surface/50 backdrop-blur-sm p-4 hidden animate-in fade-in duration-200" role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-sm bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/30 p-6 text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-error-container text-error flex items-center justify-center text-2xl mx-auto font-bold shadow-sm">
+            <span class="material-symbols-outlined text-[32px]">warning</span>
         </div>
-        <h3 class="text-base font-extrabold text-slate-900">Hapus Data Kedai?</h3>
-        <p class="text-xs text-slate-500">
-            Apakah Anda yakin ingin menghapus kedai <span id="del-shop-name" class="font-bold text-slate-800"></span>? Data yang dihapus dari Firebase tidak dapat dikembalikan.
+        <h3 class="font-headline-sm text-base text-on-surface font-bold">Hapus Master Kedai?</h3>
+        <p class="font-body-sm text-xs text-on-surface-variant leading-relaxed">
+            Apakah Anda yakin ingin menghapus <strong id="deleteKedaiName" class="text-on-surface"></strong> dari Firestore? Data ini akan terhapus permanen dari sistem SPK.
         </p>
-        <form id="form-delete-shop" method="POST" action="" class="flex items-center justify-center space-x-3 pt-2">
+        <form id="deleteKedaiForm" method="POST" action="" class="flex items-center justify-center gap-3 pt-2">
             {% csrf_token %}
-            <button type="button" class="close-modal px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+            <button type="button" onclick="closeDeleteModal();" class="px-space-lg py-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md font-semibold transition-colors">
                 Batal
             </button>
-            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-700 shadow-sm">
-                Ya, Hapus Kedai
+            <button type="submit" class="px-space-lg py-2 rounded-xl bg-error hover:bg-red-700 text-on-error font-label-md text-label-md font-bold shadow-md transition-all active:scale-95">
+                Ya, Hapus
             </button>
         </form>
     </div>
+</div>
+
+<!-- TOAST ALERT NOTIFICATION -->
+<div id="toastAlert" class="fixed bottom-6 right-6 z-50 flex items-center gap-space-sm px-space-lg py-space-md rounded-2xl bg-inverse-surface text-inverse-on-surface shadow-2xl transform translate-y-24 opacity-0 transition-all duration-300">
+    <span class="material-symbols-outlined text-secondary-container" id="toastIcon">check_circle</span>
+    <span class="font-body-md text-body-md font-medium" id="toastMessage">Pesan notifikasi</span>
 </div>
 
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-    const modalAdd = document.getElementById('modal-add-shop');
-    const modalEdit = document.getElementById('modal-edit-shop');
-    const modalDelete = document.getElementById('modal-delete-shop');
+    // ==============================================================
+    // KONFIGURASI GEOAPIFY MAP TILES & AUTOCOMPLETE API
+    // ==============================================================
+    const GEOAPIFY_API_KEY = "{{ geoapify_api_key|default:'695a52f77d8e4aae914787388d2c0467' }}";
+    const TILE_MAP_URL = `https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${GEOAPIFY_API_KEY}`;
+    const TILE_MAP_OPTS = {
+        maxZoom: 20,
+        attribution: 'Powered by <a href="https://www.geoapify.com/" target="_blank">Geoapify</a> | &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'
+    };
 
-    const btnOpenAdd = document.getElementById('btn-open-add-modal');
-    const closeButtons = document.querySelectorAll('.close-modal');
+    const MAX_ALLOWED_DISTANCE_KM = 10.0;
+    let geoapifyDebounceTimer = null;
 
-    // Auto open add modal if url has ?action=tambah
+    // Titik default awal jika GPS belum aktif (Area Sleman / Yogyakarta)
+    const DEFAULT_COORDS = { lat: -7.7709, lng: 110.3776 };
+
+    // State Map Modal Tambah Kedai
+    let addMapInstance = null;
+    let addMyCoords = { ...DEFAULT_COORDS };
+    let addKedaiCoords = { lat: DEFAULT_COORDS.lat + 0.007, lng: DEFAULT_COORDS.lng + 0.005 };
+    let addKedaiExplicitlySet = false;
+    let addUserMarker = null;
+    let addKedaiMarker = null;
+    let addRoutePolyline = null;
+
+    // State Map Modal Edit Kedai
+    let editMapInstance = null;
+    let editMyCoords = { ...DEFAULT_COORDS };
+    let editKedaiCoords = { lat: DEFAULT_COORDS.lat + 0.007, lng: DEFAULT_COORDS.lng + 0.005 };
+    let editUserMarker = null;
+    let editKedaiMarker = null;
+    let editRoutePolyline = null;
+
+    // Helper: Hitung Jarak Menggunakan Formula Haversine (km)
+    function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
+        const R = 6371; // Radius Bumi dalam km
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                  Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return parseFloat((R * c).toFixed(1));
+    }
+
+    // Generator Custom Marker Icons
+    function createUserIcon() {
+        return L.divIcon({
+            className: 'custom-user-icon',
+            html: `<div style="background:#2563eb; color:white; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(37,99,235,0.45); border:2.5px solid white;">
+                    <span class="material-symbols-outlined" style="font-size:18px;">my_location</span>
+                   </div>`,
+            iconSize: [32, 32],
+            iconAnchor: [16, 16]
+        });
+    }
+
+    function createKedaiIcon() {
+        return L.divIcon({
+            className: 'custom-kedai-icon',
+            html: `<div style="background:#a33900; color:white; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(163,57,0,0.5); border:2.5px solid white;">
+                    <span class="material-symbols-outlined" style="font-size:20px;">storefront</span>
+                   </div>`,
+            iconSize: [34, 34],
+            iconAnchor: [17, 17]
+        });
+    }
+
+    // ==============================================================
+    // MODAL TAMBAH KEDAI
+    // ==============================================================
+    function openAddModal() {
+        const modal = document.getElementById('modalAddKedai');
+        modal.classList.remove('hidden');
+
+        // Reset nilai awal
+        document.getElementById('addKedaiForm').reset();
+        document.getElementById('addHarga').value = '15000';
+        document.getElementById('addKebersihan').value = '8.5';
+        document.getElementById('addJarak').value = '1.2';
+        document.getElementById('addDestinationText').textContent = 'Titik Kedai Terpilih';
+        addKedaiExplicitlySet = false;
+
+        setTimeout(() => {
+            initOrRefreshAddMap();
+            // Otomatis sinkronkan posisi awal pengguna lewat GPS
+            updateUserLocationGPS('add', false);
+        }, 150);
+    }
+
+    function closeAddModal() {
+        document.getElementById('modalAddKedai').classList.add('hidden');
+    }
+
+    function initOrRefreshAddMap() {
+        if (!addMapInstance) {
+            addMapInstance = L.map('addMap').setView([addMyCoords.lat, addMyCoords.lng], 14);
+
+            // Gunakan Tile Layer Geoapify Map Tiles
+            L.tileLayer(TILE_MAP_URL, TILE_MAP_OPTS).addTo(addMapInstance);
+
+            // Marker 1: Lokasi Saya (Dari)
+            addUserMarker = L.marker([addMyCoords.lat, addMyCoords.lng], { icon: createUserIcon() })
+                .addTo(addMapInstance)
+                .bindPopup('<b>Lokasi Saya</b><br>Titik Awal Pengukuran Jarak');
+
+            // Marker 2: Kedai yang Ingin Dituju (Ke) - Draggable
+            addKedaiMarker = L.marker([addKedaiCoords.lat, addKedaiCoords.lng], {
+                icon: createKedaiIcon(),
+                draggable: true
+            }).addTo(addMapInstance).bindPopup('<b>Kedai yang Dituju</b><br>Geser pin ke titik kedai');
+
+            // Garis putus-putus rute dari Lokasi Saya ke Kedai
+            addRoutePolyline = L.polyline([
+                [addMyCoords.lat, addMyCoords.lng],
+                [addKedaiCoords.lat, addKedaiCoords.lng]
+            ], { color: '#a33900', dashArray: '6, 6', weight: 3 }).addTo(addMapInstance);
+
+            // Event geser pin kedai
+            addKedaiMarker.on('drag', function(e) {
+                const pos = e.target.getLatLng();
+                addKedaiExplicitlySet = true;
+                setAddKedaiPosition(pos.lat, pos.lng);
+            });
+
+            // Event klik di area peta untuk memposisikan kedai
+            addMapInstance.on('click', function(e) {
+                addKedaiMarker.setLatLng(e.latlng);
+                addKedaiExplicitlySet = true;
+                setAddKedaiPosition(e.latlng.lat, e.latlng.lng);
+            });
+        } else {
+            addMapInstance.invalidateSize();
+            addUserMarker.setLatLng([addMyCoords.lat, addMyCoords.lng]);
+            addKedaiMarker.setLatLng([addKedaiCoords.lat, addKedaiCoords.lng]);
+            updateAddRouteAndDistance();
+        }
+    }
+
+    function setAddKedaiPosition(lat, lng, labelText = null) {
+        addKedaiCoords = { lat: lat, lng: lng };
+        document.getElementById('addLat').value = lat.toFixed(6);
+        document.getElementById('addLng').value = lng.toFixed(6);
+        document.getElementById('addCoordText').textContent = `📍 Posisi Kedai: Lat ${lat.toFixed(4)}, Lng ${lng.toFixed(4)}`;
+
+        if (labelText) {
+            document.getElementById('addDestinationText').textContent = labelText;
+        }
+
+        updateAddRouteAndDistance();
+    }
+
+    function updateAddRouteAndDistance() {
+        if (addRoutePolyline) {
+            addRoutePolyline.setLatLngs([
+                [addMyCoords.lat, addMyCoords.lng],
+                [addKedaiCoords.lat, addKedaiCoords.lng]
+            ]);
+        }
+
+        // Kalkulasi jarak dari Lokasi Saya ke Kedai yang Dituju
+        const distance = calculateHaversineDistance(
+            addMyCoords.lat, addMyCoords.lng,
+            addKedaiCoords.lat, addKedaiCoords.lng
+        );
+        document.getElementById('addJarak').value = distance;
+        applyDistanceValidation('add', distance);
+    }
+
+    // ==============================================================
+    // MODAL EDIT KEDAI
+    // ==============================================================
+    function openEditModal(id, nama, harga, kebersihan, jarak, deskripsi, alamat, lat, lng) {
+        const modal = document.getElementById('modalEditKedai');
+        const form = document.getElementById('editKedaiForm');
+        document.getElementById('editModalTitle').textContent = `Form Data Kedai: Edit ${nama}`;
+        form.action = `/kedai/update/${id}/`;
+
+        document.getElementById('editNama').value = nama;
+        document.getElementById('editHarga').value = harga;
+        document.getElementById('editKebersihan').value = kebersihan;
+        document.getElementById('editJarak').value = jarak;
+        document.getElementById('editDeskripsi').value = deskripsi;
+        document.getElementById('editAlamat').value = alamat || '';
+        document.getElementById('editDestinationText').textContent = nama || 'Kedai Terpilih';
+
+        const parsedLat = parseFloat(lat) || (editMyCoords.lat + 0.009);
+        const parsedLng = parseFloat(lng) || (editMyCoords.lng + 0.006);
+        editKedaiCoords = { lat: parsedLat, lng: parsedLng };
+        document.getElementById('editLat').value = parsedLat;
+        document.getElementById('editLng').value = parsedLng;
+
+        modal.classList.remove('hidden');
+
+        setTimeout(() => {
+            initOrRefreshEditMap();
+            updateUserLocationGPS('edit', false);
+        }, 150);
+    }
+
+    function closeEditModal() {
+        document.getElementById('modalEditKedai').classList.add('hidden');
+    }
+
+    function initOrRefreshEditMap() {
+        if (!editMapInstance) {
+            editMapInstance = L.map('editMap').setView([editKedaiCoords.lat, editKedaiCoords.lng], 14);
+
+            L.tileLayer(TILE_MAP_URL, TILE_MAP_OPTS).addTo(editMapInstance);
+
+            editUserMarker = L.marker([editMyCoords.lat, editMyCoords.lng], { icon: createUserIcon() })
+                .addTo(editMapInstance)
+                .bindPopup('<b>Lokasi Saya</b><br>Titik Awal Pengukuran');
+
+            editKedaiMarker = L.marker([editKedaiCoords.lat, editKedaiCoords.lng], {
+                icon: createKedaiIcon(),
+                draggable: true
+            }).addTo(editMapInstance).bindPopup('<b>Kedai yang Dituju</b>');
+
+            editRoutePolyline = L.polyline([
+                [editMyCoords.lat, editMyCoords.lng],
+                [editKedaiCoords.lat, editKedaiCoords.lng]
+            ], { color: '#a33900', dashArray: '6, 6', weight: 3 }).addTo(editMapInstance);
+
+            editKedaiMarker.on('drag', function(e) {
+                const pos = e.target.getLatLng();
+                setEditKedaiPosition(pos.lat, pos.lng);
+            });
+
+            editMapInstance.on('click', function(e) {
+                editKedaiMarker.setLatLng(e.latlng);
+                setEditKedaiPosition(e.latlng.lat, e.latlng.lng);
+            });
+        } else {
+            editMapInstance.invalidateSize();
+            editUserMarker.setLatLng([editMyCoords.lat, editMyCoords.lng]);
+            editKedaiMarker.setLatLng([editKedaiCoords.lat, editKedaiCoords.lng]);
+            editMapInstance.setView([editKedaiCoords.lat, editKedaiCoords.lng], 14);
+            updateEditRouteAndDistance();
+        }
+    }
+
+    function setEditKedaiPosition(lat, lng, labelText = null) {
+        editKedaiCoords = { lat: lat, lng: lng };
+        document.getElementById('editLat').value = lat.toFixed(6);
+        document.getElementById('editLng').value = lng.toFixed(6);
+        document.getElementById('editCoordText').textContent = `📍 Posisi Kedai: Lat ${lat.toFixed(4)}, Lng ${lng.toFixed(4)}`;
+
+        if (labelText) {
+            document.getElementById('editDestinationText').textContent = labelText;
+        }
+
+        updateEditRouteAndDistance();
+    }
+
+    function updateEditRouteAndDistance() {
+        if (editRoutePolyline) {
+            editRoutePolyline.setLatLngs([
+                [editMyCoords.lat, editMyCoords.lng],
+                [editKedaiCoords.lat, editKedaiCoords.lng]
+            ]);
+        }
+
+        const distance = calculateHaversineDistance(
+            editMyCoords.lat, editMyCoords.lng,
+            editKedaiCoords.lat, editKedaiCoords.lng
+        );
+        document.getElementById('editJarak').value = distance;
+        applyDistanceValidation('edit', distance);
+    }
+
+    // ==============================================================
+    // DETEKSI POSISI USER (GPS): TITIK "DARI: LOKASI SAYA"
+    // ==============================================================
+    function updateUserLocationGPS(mode, showNotification = true) {
+        if (!navigator.geolocation) {
+            if (showNotification) showToast("Browser tidak mendukung geolokasi GPS.");
+            return;
+        }
+
+        if (showNotification) showToast("Mendeteksi posisi GPS Anda...");
+
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+
+                if (mode === 'add') {
+                    addMyCoords = { lat: lat, lng: lng };
+                    document.getElementById('addUserLocationText').textContent = `Lokasi Saya (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+                    if (addUserMarker) addUserMarker.setLatLng([lat, lng]);
+
+                    // Jika kedai belum secara eksplisit dicari/digeser oleh user,
+                    // atau jika jarak titik kedai saat ini > 10 km dari lokasi baru user:
+                    // otomatis letakkan kedai di dekat user (~1 km) agar default-nya valid
+                    const currentDist = calculateHaversineDistance(lat, lng, addKedaiCoords.lat, addKedaiCoords.lng);
+                    if (!addKedaiExplicitlySet || currentDist > MAX_ALLOWED_DISTANCE_KM) {
+                        const newKedaiLat = lat + 0.007;
+                        const newKedaiLng = lng + 0.005;
+                        setAddKedaiPosition(newKedaiLat, newKedaiLng, 'Titik Kedai Terdekat (~1.0 km)');
+                        if (addKedaiMarker) addKedaiMarker.setLatLng([newKedaiLat, newKedaiLng]);
+                    }
+
+                    if (addMapInstance) {
+                        const bounds = L.latLngBounds([[lat, lng], [addKedaiCoords.lat, addKedaiCoords.lng]]);
+                        addMapInstance.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+                    }
+                    updateAddRouteAndDistance();
+                } else {
+                    editMyCoords = { lat: lat, lng: lng };
+                    document.getElementById('editUserLocationText').textContent = `Lokasi Saya (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+                    if (editUserMarker) editUserMarker.setLatLng([lat, lng]);
+                    if (editMapInstance) {
+                        const bounds = L.latLngBounds([[lat, lng], [editKedaiCoords.lat, editKedaiCoords.lng]]);
+                        editMapInstance.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+                    }
+                    updateEditRouteAndDistance();
+                }
+
+                if (showNotification) showToast("✓ Posisi GPS Anda berhasil diperbarui!");
+            },
+            (err) => {
+                console.warn("GPS error:", err.message);
+                const fallbackText = `Lokasi Acuan (${DEFAULT_COORDS.lat.toFixed(4)}, ${DEFAULT_COORDS.lng.toFixed(4)})`;
+                if (mode === 'add') {
+                    document.getElementById('addUserLocationText').textContent = fallbackText;
+                } else {
+                    document.getElementById('editUserLocationText').textContent = fallbackText;
+                }
+                if (showNotification) showToast("Izin GPS tidak diberikan. Menggunakan koordinat perkotaan acuan.");
+            },
+            { timeout: 8000, enableHighAccuracy: true }
+        );
+    }
+
+    // ==============================================================
+    // GEOAPIFY PLACES AUTOCOMPLETE & PENCARIAN KEDAI KULINER
+    // ==============================================================
+    function handleGeoapifyInput(mode) {
+        clearTimeout(geoapifyDebounceTimer);
+        const searchInput = document.getElementById(`${mode}MapSearch`);
+        const query = searchInput.value.trim();
+        const dropdown = document.getElementById(`${mode}AutocompleteDropdown`);
+
+        if (query.length < 2) {
+            dropdown.classList.add('hidden');
+            dropdown.innerHTML = '';
+            return;
+        }
+
+        // Debounce 300ms untuk menghemat kuota request API
+        geoapifyDebounceTimer = setTimeout(() => {
+            fetchGeoapifySuggestions(mode, query);
+        }, 300);
+    }
+
+    async function fetchGeoapifySuggestions(mode, query) {
+        const dropdown = document.getElementById(`${mode}AutocompleteDropdown`);
+        const myCoords = (mode === 'add') ? addMyCoords : editMyCoords;
+
+        try {
+            dropdown.innerHTML = `
+                <div class="px-3 py-2 text-label-sm text-outline flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px] animate-spin text-primary">sync</span>
+                    <span>Mencari kedai kuliner "${query}"...</span>
+                </div>
+            `;
+            dropdown.classList.remove('hidden');
+
+            // Geoapify Geocoding Autocomplete dengan filter Indonesia dan bias lokasi GPS pengguna
+            const url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(query)}&apiKey=${GEOAPIFY_API_KEY}&filter=countrycode:id&bias=proximity:${myCoords.lng},${myCoords.lat}&limit=6`;
+            const resp = await fetch(url);
+            const data = await resp.json();
+
+            if (!data.features || data.features.length === 0) {
+                dropdown.innerHTML = `
+                    <div class="px-3 py-2.5 text-label-sm text-outline text-left">
+                        <p class="font-medium text-on-surface">Kedai "${query}" tidak ditemukan di database Geoapify.</p>
+                        <p class="text-[11px] text-outline mt-0.5">💡 Anda dapat mengklik titik kedai langsung di peta atau menggeser pin merah.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            dropdown.innerHTML = `
+                <div class="px-3 py-1 bg-surface-container-low text-[10px] font-bold text-primary flex items-center justify-between">
+                    <span>REKOMENDASI KEDAI / ALAMAT</span>
+                    <span class="text-outline font-normal">Geoapify Places</span>
+                </div>
+            `;
+
+            data.features.forEach(feature => {
+                const prop = feature.properties;
+                const placeName = prop.name || prop.street || prop.formatted;
+                const fullAddress = prop.formatted;
+                const lat = prop.lat;
+                const lng = prop.lon;
+
+                // Hitung jarak estimasi dari user ke titik saran
+                const distEst = calculateHaversineDistance(myCoords.lat, myCoords.lng, lat, lng);
+                const isFar = distEst > MAX_ALLOWED_DISTANCE_KM;
+
+                const item = document.createElement('div');
+                item.className = 'px-3 py-2 hover:bg-surface-container flex items-start gap-2.5 cursor-pointer transition-colors text-left';
+                item.innerHTML = `
+                    <span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">storefront</span>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-1">
+                            <p class="text-label-md font-bold text-on-surface truncate">${placeName}</p>
+                            <span class="text-[10px] font-bold px-1.5 py-0.2 rounded ${isFar ? 'bg-red-100 text-error' : 'bg-emerald-100 text-emerald-800'} shrink-0">${distEst} km</span>
+                        </div>
+                        <p class="text-[11px] text-outline truncate">${fullAddress}</p>
+                    </div>
+                `;
+                item.onclick = () => {
+                    selectGeoapifyPlace(mode, placeName, fullAddress, lat, lng);
+                };
+                dropdown.appendChild(item);
+            });
+
+        } catch (err) {
+            console.error("Geoapify error:", err);
+            dropdown.innerHTML = `
+                <div class="px-3 py-2 text-label-sm text-error text-center">
+                    Gagal memuat rekomendasi. Silakan klik tombol "Cari Kedai" atau geser pin langsung di peta.
+                </div>
+            `;
+        }
+    }
+
+    function selectGeoapifyPlace(mode, placeName, fullAddress, lat, lng) {
+        const dropdown = document.getElementById(`${mode}AutocompleteDropdown`);
+        dropdown.classList.add('hidden');
+        dropdown.innerHTML = '';
+
+        document.getElementById(`${mode}MapSearch`).value = placeName;
+
+        if (mode === 'add') {
+            addKedaiExplicitlySet = true;
+            // Jika nama kedai di form masih kosong atau default, isi dengan nama tempat dari Geoapify
+            const currentNameInput = document.getElementById('addNama');
+            if (!currentNameInput.value.trim() || currentNameInput.value === 'Kedai Crispy Baru') {
+                currentNameInput.value = placeName;
+            }
+            document.getElementById('addAlamat').value = fullAddress;
+            setAddKedaiPosition(lat, lng, placeName);
+
+            if (addKedaiMarker) addKedaiMarker.setLatLng([lat, lng]);
+            if (addMapInstance) {
+                const bounds = L.latLngBounds([[addMyCoords.lat, addMyCoords.lng], [lat, lng]]);
+                addMapInstance.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+            }
+        } else {
+            document.getElementById('editAlamat').value = fullAddress;
+            setEditKedaiPosition(lat, lng, placeName);
+
+            if (editKedaiMarker) editKedaiMarker.setLatLng([lat, lng]);
+            if (editMapInstance) {
+                const bounds = L.latLngBounds([[editMyCoords.lat, editMyCoords.lng], [lat, lng]]);
+                editMapInstance.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+            }
+        }
+
+        showToast(`✓ Kedai dipilih: ${placeName}`);
+    }
+
+    // Tutup dropdown autocomplete jika klik di luar area input/dropdown
+    document.addEventListener('click', function(e) {
+        const addDrop = document.getElementById('addAutocompleteDropdown');
+        const editDrop = document.getElementById('editAutocompleteDropdown');
+        const addSearch = document.getElementById('addMapSearch');
+        const editSearch = document.getElementById('editMapSearch');
+
+        if (addDrop && !addDrop.contains(e.target) && e.target !== addSearch) {
+            addDrop.classList.add('hidden');
+        }
+        if (editDrop && !editDrop.contains(e.target) && e.target !== editSearch) {
+            editDrop.classList.add('hidden');
+        }
+    });
+
+    // ==============================================================
+    // PENCARIAN ALAMAT KEDAI (TOMBOL CARI KEDAI / ENTER)
+    // ==============================================================
+    async function searchKedaiAddress(mode) {
+        const searchInput = document.getElementById(`${mode}MapSearch`);
+        const query = searchInput.value.trim();
+        const myCoords = (mode === 'add') ? addMyCoords : editMyCoords;
+
+        if (!query) {
+            showToast("Masukkan nama kedai atau jalan terlebih dahulu.");
+            return;
+        }
+
+        showToast(`Mencari kedai "${query}"...`);
+        try {
+            // Coba lewat Geoapify terlebih dahulu dengan bias lokasi user
+            const geoUrl = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(query)}&apiKey=${GEOAPIFY_API_KEY}&filter=countrycode:id&bias=proximity:${myCoords.lng},${myCoords.lat}&limit=1`;
+            const resp = await fetch(geoUrl);
+            const data = await resp.json();
+
+            if (data.features && data.features.length > 0) {
+                const prop = data.features[0].properties;
+                const placeName = prop.name || prop.street || query;
+                const fullAddress = prop.formatted;
+                selectGeoapifyPlace(mode, placeName, fullAddress, prop.lat, prop.lon);
+                return;
+            }
+
+            // Fallback ke Nominatim jika Geoapify tidak mengembalikan hasil
+            const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=id&limit=1`;
+            const nomResp = await fetch(nomUrl, { headers: { 'Accept': 'application/json' } });
+            const nomData = await nomResp.json();
+
+            if (nomData && nomData.length > 0) {
+                const lat = parseFloat(nomData[0].lat);
+                const lng = parseFloat(nomData[0].lon);
+                const displayName = nomData[0].display_name;
+                selectGeoapifyPlace(mode, query, displayName, lat, lng);
+            } else {
+                showToast(`Kedai "${query}" tidak ditemukan. Anda dapat mengklik atau menggeser pin merah di peta.`);
+            }
+        } catch (e) {
+            console.error("Geocoding failed:", e);
+            showToast("Pencarian jaringan sedang sibuk. Anda dapat mengklik langsung titik kedai di peta.");
+        }
+    }
+
+    // ==============================================================
+    // VALIDASI JARAK REALTIME & ERROR HANDLING (> 10 KM DARI USER)
+    // ==============================================================
+    function applyDistanceValidation(mode, distance) {
+        const successBadge = document.getElementById(`${mode}DistanceSuccessBadge`);
+        const errorBadge = document.getElementById(`${mode}DistanceErrorBadge`);
+        const successText = document.getElementById(`${mode}DistanceSuccessText`);
+        const errorText = document.getElementById(`${mode}DistanceErrorText`);
+        const submitBtn = document.getElementById(`btn${mode.charAt(0).toUpperCase() + mode.slice(1)}Submit`);
+        const jarakInput = document.getElementById(`${mode}Jarak`);
+        const polyline = (mode === 'add') ? addRoutePolyline : editRoutePolyline;
+
+        const estMinutes = Math.max(1, Math.round(distance * 3));
+
+        if (distance > MAX_ALLOWED_DISTANCE_KM) {
+            // ERROR HANDLING: Jarak kedai > 10 km dari lokasi user
+            successBadge.classList.add('hidden');
+            errorBadge.classList.remove('hidden');
+            errorText.textContent = `⚠️ Jarak ke kedai (${distance} km) melebihi batas maksimal 10.0 km dari posisi Anda!`;
+            
+            // Highlight merah pada input & polyline
+            jarakInput.classList.add('border-error', 'text-error', 'bg-red-50');
+            jarakInput.classList.remove('border-primary/40');
+            if (polyline) polyline.setStyle({ color: '#ba1a1a', dashArray: '4, 4' });
+
+            // Disable tombol simpan
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            submitBtn.title = "Jarak kedai melebihi batas maksimal 10 km!";
+        } else {
+            // VALID: Jarak <= 10 km
+            errorBadge.classList.add('hidden');
+            successBadge.classList.remove('hidden');
+            successText.textContent = `Terhitung Otomatis: ${distance} km (~${estMinutes} mnt) dari lokasi Anda`;
+
+            // Normal styling
+            jarakInput.classList.remove('border-error', 'text-error', 'bg-red-50');
+            jarakInput.classList.add('border-primary/40');
+            if (polyline) polyline.setStyle({ color: '#a33900', dashArray: '6, 6' });
+
+            // Enable tombol simpan
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            submitBtn.title = "Simpan data kedai";
+        }
+    }
+
+    function handleManualDistanceInput(mode) {
+        const val = parseFloat(document.getElementById(`${mode}Jarak`).value) || 0;
+        applyDistanceValidation(mode, val);
+    }
+
+    // ==============================================================
+    // FITUR TOGGLE PERBESAR PETA (EXPAND / NORMAL)
+    // ==============================================================
+    function toggleExpandMap(mode) {
+        const mapContainer = document.getElementById(`${mode}Map`);
+        const icon = document.getElementById(`btn${mode.charAt(0).toUpperCase() + mode.slice(1)}ExpandIcon`);
+        const text = document.getElementById(`btn${mode.charAt(0).toUpperCase() + mode.slice(1)}ExpandText`);
+        const mapInst = (mode === 'add') ? addMapInstance : editMapInstance;
+
+        if (mapContainer.classList.contains('map-normal')) {
+            mapContainer.classList.remove('map-normal');
+            mapContainer.classList.add('map-expanded');
+            icon.textContent = 'fullscreen_exit';
+            text.textContent = 'Normal';
+        } else {
+            mapContainer.classList.remove('map-expanded');
+            mapContainer.classList.add('map-normal');
+            icon.textContent = 'fullscreen';
+            text.textContent = 'Perbesar';
+        }
+
+        setTimeout(() => {
+            if (mapInst) mapInst.invalidateSize();
+        }, 320);
+    }
+
+    // ==============================================================
+    // MODAL HAPUS KEDAI
+    // ==============================================================
+    function openDeleteModal(id, nama) {
+        document.getElementById('deleteKedaiName').textContent = `"${nama}"`;
+        document.getElementById('deleteKedaiForm').action = `/kedai/delete/${id}/`;
+        document.getElementById('modalDeleteKedai').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('modalDeleteKedai').classList.add('hidden');
+    }
+
+    // ==============================================================
+    // FILTER KATEGORI, LIVE SEARCH, & SORTING CLIENT-SIDE
+    // ==============================================================
+    const searchInput = document.getElementById('searchInput');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const tableRows = document.querySelectorAll('#tableBody tr');
+    let currentCategoryFilter = 'all';
+
+    function filterTable() {
+        const query = (searchInput.value || '').toLowerCase().trim();
+        let visibleCount = 0;
+
+        tableRows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            const cat = row.getAttribute('data-category');
+
+            const matchesQuery = !query || text.includes(query);
+            const matchesCat = (currentCategoryFilter === 'all') || (cat === currentCategoryFilter);
+
+            if (matchesQuery && matchesCat) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        const paginationInfo = document.getElementById('paginationInfo');
+        if (paginationInfo) {
+            paginationInfo.innerHTML = `Menampilkan <strong class="text-on-surface">${visibleCount}</strong> dari <strong class="text-on-surface">{{ all_shops_count }}</strong> kedai terdaftar`;
+        }
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', filterTable);
+    }
+
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => {
+                b.className = 'filter-btn px-space-md py-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-md text-label-md whitespace-nowrap transition-all font-semibold';
+            });
+            btn.className = 'filter-btn px-space-md py-2 rounded-xl bg-primary text-on-primary font-label-md text-label-md whitespace-nowrap transition-all shadow-sm font-semibold';
+
+            currentCategoryFilter = btn.getAttribute('data-filter');
+            filterTable();
+        });
+    });
+
+    // Sorting Dropdown Client Handler
+    const sortSelector = document.getElementById('sortSelector');
+    if (sortSelector) {
+        sortSelector.addEventListener('change', (e) => {
+            const tbody = document.getElementById('tableBody');
+            const rows = Array.from(tableRows);
+
+            if (e.target.value === 'skor-tinggi') {
+                rows.sort((a, b) => parseFloat(b.getAttribute('data-skor') || 0) - parseFloat(a.getAttribute('data-skor') || 0));
+            } else if (e.target.value === 'harga-terendah') {
+                rows.sort((a, b) => parseFloat(a.getAttribute('data-harga') || 0) - parseFloat(b.getAttribute('data-harga') || 0));
+            } else if (e.target.value === 'jarak-terdekat') {
+                rows.sort((a, b) => parseFloat(a.getAttribute('data-jarak') || 0) - parseFloat(b.getAttribute('data-jarak') || 0));
+            } else {
+                // Default urutan tabel asli
+            }
+
+            rows.forEach(r => tbody.appendChild(r));
+        });
+    }
+
+    // Auto-open modal jika URL ada ?action=tambah
     const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('action') === 'tambah' && modalAdd) {
-        modalAdd.classList.remove('hidden');
+    if (urlParams.get('action') === 'tambah') {
+        openAddModal();
     }
 
-    if (btnOpenAdd) {
-        btnOpenAdd.addEventListener('click', () => {
-            modalAdd.classList.remove('hidden');
-        });
+    // Toast Function
+    function showToast(msg) {
+        const toastAlert = document.getElementById('toastAlert');
+        const toastMessage = document.getElementById('toastMessage');
+        if (toastAlert && toastMessage) {
+            toastMessage.textContent = msg;
+            toastAlert.classList.remove('translate-y-24', 'opacity-0');
+            toastAlert.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                toastAlert.classList.add('translate-y-24', 'opacity-0');
+                toastAlert.classList.remove('translate-y-0', 'opacity-100');
+            }, 3500);
+        }
     }
-
-    closeButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            if (modalAdd) modalAdd.classList.add('hidden');
-            if (modalEdit) modalEdit.classList.add('hidden');
-            if (modalDelete) modalDelete.classList.add('hidden');
-        });
-    });
-
-    // Edit shop handlers
-    const editButtons = document.querySelectorAll('.btn-edit-shop');
-    const formEdit = document.getElementById('form-edit-shop');
-    editButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-id');
-            const nama = btn.getAttribute('data-nama');
-            const harga = btn.getAttribute('data-harga');
-            const kebersihan = btn.getAttribute('data-kebersihan');
-            const jarak = btn.getAttribute('data-jarak');
-            const deskripsi = btn.getAttribute('data-deskripsi') || '';
-
-            document.getElementById('edit-nama').value = nama;
-            document.getElementById('edit-harga').value = harga;
-            document.getElementById('edit-kebersihan').value = kebersihan;
-            document.getElementById('edit-jarak').value = jarak;
-            document.getElementById('edit-deskripsi').value = deskripsi;
-
-            formEdit.action = `/kedai/update/${id}/`;
-            modalEdit.classList.remove('hidden');
-        });
-    });
-
-    // Delete shop handlers
-    const deleteButtons = document.querySelectorAll('.btn-delete-shop');
-    const formDelete = document.getElementById('form-delete-shop');
-    const delShopName = document.getElementById('del-shop-name');
-    deleteButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-id');
-            const nama = btn.getAttribute('data-nama');
-
-            delShopName.textContent = `"${nama}"`;
-            formDelete.action = `/kedai/delete/${id}/`;
-            modalDelete.classList.remove('hidden');
-        });
-    });
 </script>
 {% endblock %}

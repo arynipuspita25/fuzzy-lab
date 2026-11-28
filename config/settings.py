@@ -65,3 +65,7 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Geoapify Geocoding & Places Autocomplete API Key
+GEOAPIFY_API_KEY = os.environ.get('GEOAPIFY_API_KEY', '695a52f77d8e4aae914787388d2c0467')
+

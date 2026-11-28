@@ -41,19 +41,45 @@ print(f"  -> API calculation returned: Skor={api_data['data']['skor']}, Kategori
 r_data = client.get('/data-lab/')
 print(f"GET /data-lab/ : Status {r_data.status_code}")
 assert r_data.status_code == 200
-assert "Data Lab Kedai" in r_data.content.decode('utf-8')
-print("  -> Data Lab loads shop table and CRUD modals!")
+content_data = r_data.content.decode('utf-8')
+assert "Data Lab: Manajemen Master Kedai Ayam Crispy" in content_data
+assert "Pilih Titik Lokasi Kedai" in content_data
+assert "695a52f77d8e4aae914787388d2c0467" in content_data
+assert "handleGeoapifyInput" in content_data
+assert "addAutocompleteDropdown" in content_data
+print("  -> Data Lab loads updated design, metrics ribbons, interactive maps, and Geoapify Autocomplete!")
 
-# 5. Test CRUD: Create Kedai
+# 5. Test Direct Fuzzy Lab Link with query params (from Data Lab table)
+r_lab_param = client.get('/fuzzy-lab/?harga=14000&kebersihan=9.0&jarak=1.2&nama=Crispy+Jaya+Rasa')
+print(f"GET /fuzzy-lab/?... : Status {r_lab_param.status_code}")
+assert r_lab_param.status_code == 200
+assert "Crispy Jaya Rasa" in r_lab_param.content.decode('utf-8')
+print("  -> Fuzzy Lab successfully handles direct parameter transfer from Data Lab!")
+
+# 6. Test Distance Validation (> 10 km rejection)
+r_create_invalid = client.post('/kedai/create/', data={
+    "nama": "Warung Terlalu Jauh",
+    "harga": 15000,
+    "kebersihan": 8.0,
+    "jarak": 12.5,
+    "deskripsi": "Kedai di luar radius 10 km."
+}, follow=True)
+print(f"POST /kedai/create/ (jarak=12.5 km) : Status {r_create_invalid.status_code}")
+content_invalid = r_create_invalid.content.decode('utf-8')
+assert "melebihi batas maksimal 10.0 km" in content_invalid
+print("  -> Backend successfully rejected kedai with distance > 10 km!")
+
+# 7. Test CRUD: Create Kedai Valid (jarak <= 10 km)
 r_create = client.post('/kedai/create/', data={
     "nama": "Warung Test Otomatis",
     "harga": 16000,
     "kebersihan": 7.5,
     "jarak": 2.2,
     "deskripsi": "Kedai test dari automated verification."
-})
-print(f"POST /kedai/create/ : Status {r_create.status_code}")
-assert r_create.status_code == 302
-print("  -> Create kedai succeeded (redirected to data_lab)!")
+}, follow=True)
+print(f"POST /kedai/create/ (jarak=2.2 km) : Status {r_create.status_code}")
+content_valid = r_create.content.decode('utf-8')
+assert "berhasil ditambahkan" in content_valid
+print("  -> Create valid kedai succeeded and saved to database!")
 
 print("\nALL WEB & DJANGO TESTS PASSED SUCCESSFULLY!")
